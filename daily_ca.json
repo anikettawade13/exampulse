@@ -1,0 +1,364 @@
+{
+  "date": "2026-12-06",
+  "items": [
+    {
+      "title": "RBI Monetary Policy Committee Hikes Repo Rate by 50 bps to 6.0%",
+      "category": "National & International News",
+      "source": "RBI Press Releases",
+      "exam_tags": [
+        "Banking/RBI",
+        "UPSC",
+        "SSC"
+      ],
+      "core_fact": "The Monetary Policy Committee (MPC) increased the policy repo rate under the Liquidity Adjustment Facility (LAF) by 50 basis points from 5.50 per cent to 6.00 per cent with immediate effect, raising the Standing Deposit Facility (SDF) to 5.75 per cent and Marginal Standing Facility (MSF) to 6.25 per cent.",
+      "key_figures": [
+        "50 basis points",
+        "5.50 per cent",
+        "6.00 per cent",
+        "5.75 per cent",
+        "6.25 per cent"
+      ],
+      "why_it_matters": "The repo rate hike aims to anchor persistent retail inflation above the tolerance band, making borrowing costlier and directly impacting consumer EMIs.",
+      "mermaid_flow": "flowchart LR\n  N1[\"MPC Decision\"] --> N2[\"Repo Rate to 6.0%\"] --> N3[\"Costlier Loans\"] --> N4[\"Inflation Control\"]",
+      "static_gk_dna": [
+        "The Reserve Bank of India was established on April 1, 1935 under the Reserve Bank of India Act, 1934.",
+        "Headquarters: Mumbai, Maharashtra.",
+        "The current Governor of RBI heads the six-member Monetary Policy Committee."
+      ],
+      "mcqs": [
+        {
+          "question": "By how many basis points was the policy repo rate increased by the RBI Monetary Policy Committee?",
+          "options": [
+            "25 basis points",
+            "50 basis points",
+            "75 basis points",
+            "100 basis points"
+          ],
+          "answer": "50 basis points",
+          "explanation": "The MPC increased the policy repo rate by 50 basis points from 5.50 per cent to 6.00 per cent."
+        }
+      ],
+      "image": null,
+      "image_caption": null
+    },
+    {
+      "title": "RBI Raises FY27 GDP Growth Forecast to 7.5%",
+      "category": "National & International News",
+      "source": "The Hindu Economy",
+      "exam_tags": [
+        "Banking/RBI",
+        "UPSC"
+      ],
+      "core_fact": "The Reserve Bank of India raised its FY27 real GDP growth forecast to 7.5 per cent from the previous estimate of 7.1 per cent, citing strong economic resilience and robust private consumption.",
+      "key_figures": [
+        "7.5 per cent",
+        "7.1 per cent"
+      ],
+      "why_it_matters": "An upward revision in growth forecasts demonstrates domestic economic robustness despite volatile global headwinds and inflationary pressures.",
+      "mermaid_flow": "flowchart LR\n  N1[\"Economic Review\"] --> N2[\"Robust Demand\"] --> N3[\"Forecast to 7.5%\"] --> N4[\"Policy Outlook\"]",
+      "static_gk_dna": [
+        "GDP projections are periodically reviewed by the RBI's Monetary Policy Committee.",
+        "FY27 refers to the financial year running from April 1, 2026 to March 31, 2027."
+      ],
+      "mcqs": [
+        {
+          "question": "What is the revised FY27 real GDP growth forecast announced by the RBI?",
+          "options": [
+            "7.1 per cent",
+            "7.3 per cent",
+            "7.5 per cent",
+            "7.9 per cent"
+          ],
+          "answer": "7.5 per cent",
+          "explanation": "The RBI raised its FY27 GDP growth forecast to 7.5 per cent from 7.1 per cent."
+        }
+      ],
+      "image": "https://th-i.thgim.com/public/business/Economy/2pb8bn/article71776168.ece/alternates/LANDSCAPE_1200/GDP1.jpg",
+      "image_caption": "GDP growth projection revised by RBI."
+    },
+    {
+      "title": "Ayushman Bharat PM-JAY Reaches Milestone of 50 Crore Cards",
+      "category": "Polity, Governance & Schemes",
+      "source": "PIB India",
+      "exam_tags": [
+        "UPSC",
+        "SSC",
+        "State PSC"
+      ],
+      "core_fact": "The Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (AB-PMJAY) has achieved a historic milestone by generating 50 crore Ayushman health cards, strengthening India's stride toward universal health coverage.",
+      "key_figures": [
+        "50 crore"
+      ],
+      "why_it_matters": "Reaching 50 crore cards broadens the safety net for vulnerable populations, ensuring financial protection against catastrophic health expenditures.",
+      "mermaid_flow": "flowchart LR\n  N1[\"Scheme Rollout\"] --> N2[\"Card Generation\"] --> N3[\"50 Crore Milestone\"] --> N4[\"Universal Coverage\"]",
+      "static_gk_dna": [
+        "Ayushman Bharat PM-JAY is the world's largest health insurance scheme fully financed by the government.",
+        "It provides health cover of Rs. 5 lakh per family per year for secondary and tertiary care hospitalization."
+      ],
+      "mcqs": [
+        {
+          "question": "How many Ayushman cards have been generated under the AB-PMJAY scheme to mark its recent milestone?",
+          "options": [
+            "20 crore",
+            "30 crore",
+            "40 crore",
+            "50 crore"
+          ],
+          "answer": "50 crore",
+          "explanation": "AB-PMJAY achieved the landmark milestone of creating 50 crore Ayushman cards."
+        }
+      ],
+      "image": null,
+      "image_caption": null
+    },
+    {
+      "title": "Sovereign Gold Bond Premature Redemption Price Set at Rs. 12,613 per Unit",
+      "category": "National & International News",
+      "source": "RBI Press Releases",
+      "exam_tags": [
+        "Banking/RBI",
+        "SSC"
+      ],
+      "core_fact": "The Reserve Bank of India announced that the redemption price for the premature redemption of Sovereign Gold Bonds (SGB 2021-22 Series VIII) due on December 7, 2026, is Rs. 12,613 per unit, based on the simple average closing price of gold.",
+      "key_figures": [
+        "Rs. 12,613",
+        "December 7, 2026"
+      ],
+      "why_it_matters": "Provides investors holding Sovereign Gold Bonds an official valuation framework for premature exit post the mandatory five-year lock-in period.",
+      "mermaid_flow": "flowchart LR\n  N1[\"SGB Scheme\"] --> N2[\"5-Year Lock-in\"] --> N3[\"Valuation by IBJA\"] --> N4[\"Rs. 12,613 Redemption\"]",
+      "static_gk_dna": [
+        "Sovereign Gold Bonds are issued by the RBI on behalf of the Government of India under the Sovereign Gold Bond Scheme.",
+        "Tradable on exchanges and eligible as collateral for loans."
+      ],
+      "mcqs": [
+        {
+          "question": "What is the premature redemption price per unit for SGB 2021-22 Series VIII due on December 7, 2026?",
+          "options": [
+            "Rs. 10,450",
+            "Rs. 11,200",
+            "Rs. 12,613",
+            "Rs. 13,500"
+          ],
+          "answer": "Rs. 12,613",
+          "explanation": "The redemption price was fixed at Rs. 12,613 per unit based on the three-day average gold price."
+        }
+      ],
+      "image": null,
+      "image_caption": null
+    },
+    {
+      "title": "India’s Coal Production Increases by 4.2% to 96.6 MT in November",
+      "category": "National & International News",
+      "source": "The Hindu Economy",
+      "exam_tags": [
+        "UPSC",
+        "SSC",
+        "State PSC"
+      ],
+      "core_fact": "India's total coal production rose by 4.2 per cent year-on-year to reach 96.6 Million Tonnes (MT) in November, while overall coal offtake jumped by 9.3 per cent.",
+      "key_figures": [
+        "4.2 per cent",
+        "96.6 MT",
+        "9.3 per cent"
+      ],
+      "why_it_matters": "Steady growth in domestic coal production ensures uninterrupted energy supply to the power and industrial sectors, bolstering economic activity.",
+      "mermaid_flow": "flowchart LR\n  N1[\"Mining Operations\"] --> N2[\"Production 96.6 MT\"] --> N3[\"Offtake Jump 9.3%\"] --> N4[\"Energy Security\"]",
+      "static_gk_dna": [
+        "India is one of the largest producers and consumers of coal globally.",
+        "Major coal-producing states include Odisha, Chhattisgarh, Jharkhand, and Madhya Pradesh."
+      ],
+      "mcqs": [
+        {
+          "question": "What was India's total coal production in November?",
+          "options": [
+            "82.4 MT",
+            "90.1 MT",
+            "96.6 MT",
+            "102.5 MT"
+          ],
+          "answer": "96.6 MT",
+          "explanation": "India's coal production rose by 4.2% to 96.6 million tonnes in November."
+        }
+      ],
+      "image": null,
+      "image_caption": null
+    },
+    {
+      "title": "APEDA Facilitates First Export of Organic Chamomile Flowers to Germany",
+      "category": "National & International News",
+      "source": "PIB India",
+      "exam_tags": [
+        "UPSC",
+        "SSC",
+        "State PSC"
+      ],
+      "core_fact": "The Agricultural and Processed Food Products Export Development Authority (APEDA) successfully facilitated the first-ever export of certified organic dried chamomile flowers from Chhattisgarh to Germany.",
+      "key_figures": [
+        "Chhattisgarh",
+        "Germany"
+      ],
+      "why_it_matters": "Opens new international market avenues for indigenous organic produce from tribal and rural regions of central India.",
+      "mermaid_flow": "flowchart LR\n  N1[\"Organic Farming\"] --> N2[\"APEDA Certification\"] --> N3[\"Export to Germany\"] --> N4[\"Global Market Access\"]",
+      "static_gk_dna": [
+        "APEDA functions under the Ministry of Commerce and Industry, Government of India.",
+        "Established under the Agricultural and Processed Food Products Export Development Authority Act, 1985."
+      ],
+      "mcqs": [
+        {
+          "question": "Which state's organic dried chamomile flowers were exported to Germany with APEDA's facilitation?",
+          "options": [
+            "Kerala",
+            "Chhattisgarh",
+            "Assam",
+            "Uttarakhand"
+          ],
+          "answer": "Chhattisgarh",
+          "explanation": "APEDA facilitated the maiden export of certified organic dried chamomile flowers from Chhattisgarh to Germany."
+        }
+      ],
+      "image": null,
+      "image_caption": null
+    },
+    {
+      "title": "CSIR-CRRI Honored with ET Infra Leadership Award 2026",
+      "category": "Science, Tech & Defence",
+      "source": "PIB India",
+      "exam_tags": [
+        "UPSC",
+        "SSC"
+      ],
+      "core_fact": "CSIR-Central Road Research Institute (CSIR-CRRI) received the ET Infra Leadership Award 2026 for successfully converting industrial waste into world-class infrastructure.",
+      "key_figures": [
+        "2026"
+      ],
+      "why_it_matters": "Recognizes cutting-edge scientific research in sustainable infrastructure development and industrial waste recycling for green construction.",
+      "mermaid_flow": "flowchart LR\n  N1[\"Industrial Waste\"] --> N2[\"CSIR-CRRI Research\"] --> N3[\"Sustainable Infrastructure\"] --> N4[\"ET Infra Award\"]",
+      "static_gk_dna": [
+        "CSIR operates under the Department of Scientific and Industrial Research, Ministry of Science and Technology.",
+        "CSIR-CRRI is headquartered in New Delhi."
+      ],
+      "mcqs": [
+        {
+          "question": "Which institution was awarded the ET Infra Leadership Award 2026 for transforming industrial waste into infrastructure?",
+          "options": [
+            "CSIR-CRRI",
+            "IIT Delhi",
+            "NITI Aayog",
+            "NHAI"
+          ],
+          "answer": "CSIR-CRRI",
+          "explanation": "CSIR-CRRI received the ET Infra Leadership Award 2026 for industrial waste utilization."
+        }
+      ],
+      "image": null,
+      "image_caption": null
+    },
+    {
+      "title": "CBN Seizes Hydroponic Weed and LSD Blots in Rajasthan Operations",
+      "category": "National & International News",
+      "source": "PIB India",
+      "exam_tags": [
+        "SSC",
+        "State PSC"
+      ],
+      "core_fact": "The Central Bureau of Narcotics (CBN) Rajasthan unit seized 1.5 kilograms of hydroponic weed (ganja) and 50 LSD blots from international parcels originating from Thailand and France.",
+      "key_figures": [
+        "1.5 kilograms",
+        "50 LSD blots",
+        "Thailand",
+        "France"
+      ],
+      "why_it_matters": "Highlights proactive enforcement by anti-narcotics agencies against international postal drug trafficking rings.",
+      "mermaid_flow": "flowchart LR\n  N1[\"International Parcels\"] --> N2[\"CBN Surveillance\"] --> N3[\"Seizure of Narcotics\"] --> N4[\"Enforcement Action\"]",
+      "static_gk_dna": [
+        "The Central Bureau of Narcotics functions under the Central Board of Indirect Taxes and Customs, Ministry of Finance.",
+        "Headquarters of CBN: Gwalior, Madhya Pradesh."
+      ],
+      "mcqs": [
+        {
+          "question": "How much hydroponic weed was seized by the Central Bureau of Narcotics in Rajasthan from international parcels?",
+          "options": [
+            "0.5 kg",
+            "1.0 kg",
+            "1.5 kg",
+            "2.0 kg"
+          ],
+          "answer": "1.5 kg",
+          "explanation": "CBN seized 1.5 kg of hydroponic weed and 50 LSD blots in two operations."
+        }
+      ],
+      "image": null,
+      "image_caption": null
+    },
+    {
+      "title": "Congress Wins Leh Hill Council Polls, Breaking BJP's Rule",
+      "category": "National & International News",
+      "source": "The Hindu National",
+      "exam_tags": [
+        "UPSC",
+        "State PSC"
+      ],
+      "core_fact": "The Congress party won the Ladakh Autonomous Hill Development Council (LAHDC) election in Leh, ending the BJP's two-term rule in the region.",
+      "key_figures": [
+        "2019"
+      ],
+      "why_it_matters": "Represents a notable political realignment in the Union Territory of Ladakh since its separation from the erstwhile State of Jammu and Kashmir.",
+      "mermaid_flow": "flowchart LR\n  N1[\"Council Elections\"] --> N2[\"Leh Poll Outcome\"] --> N3[\"Congress Victory\"] --> N4[\"Political Shift\"]",
+      "static_gk_dna": [
+        "Ladakh was established as a Union Territory on October 31, 2019, following the Jammu and Kashmir Reorganisation Act, 2019.",
+        "LAHDC councils administer the hill districts of Leh and Kargil."
+      ],
+      "mcqs": [
+        {
+          "question": "Which political party ended the BJP's two-term rule in the Leh hill council elections?",
+          "options": [
+            "National Conference",
+            "Congress",
+            "PDP",
+            "AAP"
+          ],
+          "answer": "Congress",
+          "explanation": "Congress secured victory in the Leh hill council elections, ending the BJP's two-term tenure."
+        }
+      ],
+      "image": "https://th-i.thgim.com/public/incoming/4lq157/article71783221.ece/alternates/LANDSCAPE_1200/TH04-Peerzada-IG2NGSUP8L.3.jpg.jpg",
+      "image_caption": "Political transition in Ladakh hill council."
+    },
+    {
+      "title": "Penal Interest Rates on CRR and SLR Shortfalls Revised Following Bank Rate Hike",
+      "category": "National & International News",
+      "source": "RBI Notifications",
+      "exam_tags": [
+        "Banking/RBI",
+        "UPSC"
+      ],
+      "core_fact": "Following the upward revision of the Bank Rate by 50 basis points from 5.75 per cent to 6.25 per cent, the RBI revised penal interest rates on shortfalls in Cash Reserve Ratio (CRR) and Statutory Liquidity Ratio (SLR) requirements accordingly.",
+      "key_figures": [
+        "50 basis points",
+        "5.75 per cent",
+        "6.25 per cent"
+      ],
+      "why_it_matters": "Ensures that commercial banks maintain strict compliance with reserve mandates by increasing financial penalties linked directly to the Bank Rate.",
+      "mermaid_flow": "flowchart LR\n  N1[\"Bank Rate to 6.25%\"] --> N2[\"Reserve Shortfall\"] --> N3[\"Penal Rates Revised\"] --> N4[\"Strict Compliance\"]",
+      "static_gk_dna": [
+        "Cash Reserve Ratio (CRR) is maintained by banks with the RBI under Section 42 of the RBI Act, 1934.",
+        "Statutory Liquidity Ratio (SLR) is maintained under Section 24 of the Banking Regulation Act, 1949."
+      ],
+      "mcqs": [
+        {
+          "question": "To what level was the Bank Rate revised upwards by the Reserve Bank of India?",
+          "options": [
+            "5.50 per cent",
+            "5.75 per cent",
+            "6.00 per cent",
+            "6.25 per cent"
+          ],
+          "answer": "6.25 per cent",
+          "explanation": "The Bank Rate was revised upwards by 50 basis points from 5.75 per cent to 6.25 per cent."
+        }
+      ],
+      "image": null,
+      "image_caption": null
+    }
+  ]
+}
