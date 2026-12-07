@@ -1,3 +1,4 @@
+import calendar
 import json
 import os
 import re
@@ -37,9 +38,12 @@ class MCQItem(BaseModel):
 
 
 class CurrentAffairItem(BaseModel):
+    source_id: int = Field(description="Exact integer id of the matching raw feed item")
     title: str
     category: str
     source: str
+    published_date: str = ""
+    source_url: str = ""
     exam_tags: List[str]
     core_fact: str
     key_figures: List[str] = Field(default_factory=list)
@@ -53,6 +57,17 @@ class CurrentAffairItem(BaseModel):
 
 class DailyDigest(BaseModel):
     items: List[CurrentAffairItem] = Field(default_factory=list)
+
+
+def format_rss_date(entry) -> str:
+    parsed = entry.get("published_parsed") or entry.get("updated_parsed")
+    if parsed:
+        dt = datetime.fromtimestamp(calendar.timegm(parsed), tz=timezone.utc).astimezone(IST)
+        return dt.strftime("%d %b %Y")
+    raw_pub = (entry.get("published") or entry.get("updated") or "").strip()
+    if raw_pub:
+        return raw_pub
+    return datetime.now(IST).strftime("%d %b %Y")
 
 
 def extract_image_from_entry(entry) -> Optional[str]:
@@ -97,6 +112,7 @@ def extract_image_from_entry(entry) -> Optional[str]:
 
 def fetch_raw_entries(limit_per_feed: int = 8) -> list[dict]:
     collected = []
+    entry_id = 1
     headers = {
         "User-Agent": (
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -126,36 +142,55 @@ def fetch_raw_entries(limit_per_feed: int = 8) -> list[dict]:
                 if title:
                     collected.append(
                         {
+                            "id": entry_id,
                             "source": source_name,
                             "title": title,
-                            "published": (
-                                entry.get("published") or entry.get("updated") or ""
-                            ).strip(),
+                            "published_date": format_rss_date(entry),
                             "summary": summary[:1200],
-                            "link": entry.get("link", ""),
+                            "link": (entry.get("link") or "").strip(),
                             "image": img_url,
                         }
                     )
+                    entry_id += 1
         except Exception as exc:
             print(f"[WARN] Failed to parse {source_name}: {exc}")
     return collected
 
 
-def enforce_source_images(raw_entries: list[dict], digest: dict) -> dict:
-    image_by_title = {
-        e["title"].strip().lower(): e["image"]
+def enforce_source_metadata(raw_entries: list[dict], digest: dict) -> dict:
+    raw_by_id = {e["id"]: e for e in raw_entries if "id" in e}
+    raw_by_title = {
+        e["title"].strip().lower(): e
         for e in raw_entries
-        if e.get("title") and e.get("image")
+        if e.get("title")
     }
+    today_label = datetime.now(IST).strftime("%d %b %Y")
+
     for item in digest.get("items", []):
-        if not item.get("image"):
-            matched = image_by_title.get((item.get("title") or "").strip().lower())
-            if matched:
-                item["image"] = matched
+        matched = raw_by_id.get(item.get("source_id")) or raw_by_title.get(
+            (item.get("title") or "").strip().lower()
+        )
+        if matched:
+            if matched.get("link"):
+                item["source_url"] = matched["link"]
+            if matched.get("published_date"):
+                item["published_date"] = matched["published_date"]
+            if matched.get("image"):
+                item["image"] = matched["image"]
+
+        if not (item.get("source_url") or "").startswith(("http://", "https://")):
+            item["source_url"] = ""
+
+        if not item.get("published_date"):
+            item["published_date"] = today_label
+
         if item.get("image") and not item.get("image_caption"):
             item["image_caption"] = (
                 f"{item.get('source', 'Official Feed')} · {item.get('category', 'Current Affairs')}"
             )
+
+        item.pop("source_id", None)
+
     return digest
 
 
@@ -185,14 +220,15 @@ Allowed exam_tags (subset of):
 
 Rules:
 1. Select and summarize 10 to 15 distinct, high-yield exam items from the raw feed items into crisp, zero-fluff exam points. Skip duplicate stories or routine administrative tenders.
-2. `key_figures` must contain exact numbers, percentages, dates, act years, or limits present in `core_fact` so Recall Blur can mask them accurately.
-3. `mermaid_flow` MUST start with `flowchart LR` on the first line, followed by newline-separated steps using short alphanumeric IDs and double-quoted labels, for example:
+2. Always set `source_id` to the exact integer `id` of the matching raw feed item so its original URL, publication date, and image stay accurately linked.
+3. `key_figures` must contain exact numbers, percentages, dates, act years, or limits present in `core_fact` so Recall Blur can mask them accurately.
+4. `mermaid_flow` MUST start with `flowchart LR` on the first line, followed by newline-separated steps using short alphanumeric IDs and double-quoted labels, for example:
 flowchart LR
   N1["Regulatory Action"] --> N2["Policy Mechanism"] --> N3["Market Effect"] --> N4["Exam Takeaway"]
 Do NOT use `->`, do NOT omit spaces after `flowchart LR`, and do NOT use lowercase `end` as a node ID.
-4. `static_gk_dna` should list 3-5 concise static GK points (acts, headquarters, schemes, bodies). Never guess outdated officeholders; if unsure of a current officeholder, omit or state the statutory act/HQ instead.
-5. Preserve `image` from the input entry when present and set `image_caption` to a short neutral caption.
-6. Provide 1 to 2 clear 4-option MCQs per brief with `answer` matching one `options` string verbatim.
+5. `static_gk_dna` should list 3-5 concise static GK points (acts, headquarters, schemes, bodies). Never guess outdated officeholders; if unsure of a current officeholder, omit or state the statutory act/HQ instead.
+6. Preserve `image`, `published_date`, and `source_url` (from `link`) from the input entry when present, and set `image_caption` to a short neutral caption.
+7. Provide 1 to 2 clear 4-option MCQs per brief with `answer` matching one `options` string verbatim.
 
 Raw feed items:
 {json.dumps(raw_entries, ensure_ascii=False, indent=2)}
@@ -209,7 +245,7 @@ Raw feed items:
     )
 
     data = response.parsed.model_dump() if response.parsed else json.loads(response.text)
-    return enforce_source_images(raw_entries, data)
+    return enforce_source_metadata(raw_entries, data)
 
 
 def upload_to_firestore(date_str: str, items: list[dict]) -> None:
