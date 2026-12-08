@@ -4,18 +4,19 @@ on:
   schedule:
     # Runs every day at 01:17 UTC (06:47 AM IST)
     - cron: "17 1 * * *"
-  workflow_dispatch: # Allows manual testing from the GitHub Actions tab
+  workflow_dispatch:
 
 jobs:
   fetch-and-upload:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
