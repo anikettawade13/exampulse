@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import List, Optional
@@ -12,7 +13,7 @@ import firebase_admin
 import requests
 from firebase_admin import credentials, firestore
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pydantic import BaseModel, Field
 
 RSS_FEEDS = [
@@ -28,6 +29,14 @@ OUTPUT_JSON = Path("daily_ca.json")
 WEB_DATA_JSON = Path("web/public/data/daily_ca.json")
 SERVICE_ACCOUNT_PATH = Path("serviceAccountKey.json")
 IST = timezone(timedelta(hours=5, minutes=30))
+
+GEMINI_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+]
+RETRYABLE_STATUS_CODES = {429, 500, 503, 504}
 
 
 class MCQItem(BaseModel):
@@ -234,18 +243,49 @@ Raw feed items:
 {json.dumps(raw_entries, ensure_ascii=False, indent=2)}
 """
 
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            response_schema=DailyDigest,
-            temperature=0.2,
-        ),
+    config = types.GenerateContentConfig(
+        response_mime_type="application/json",
+        response_schema=DailyDigest,
+        temperature=0.2,
     )
 
-    data = response.parsed.model_dump() if response.parsed else json.loads(response.text)
-    return enforce_source_metadata(raw_entries, data)
+    last_error = None
+    for model_name in GEMINI_MODELS:
+        for attempt in range(1, 3):
+            try:
+                print(f"[INFO] Calling {model_name} (attempt {attempt}/2)...")
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=config,
+                )
+                if response.parsed:
+                    data = response.parsed.model_dump()
+                elif response.text:
+                    data = json.loads(response.text)
+                else:
+                    raise ValueError("Empty response received from Gemini.")
+
+                print(f"[INFO] Successfully generated digest with {model_name}")
+                return enforce_source_metadata(raw_entries, data)
+            except errors.APIError as exc:
+                last_error = exc
+                code = getattr(exc, "code", None)
+                print(f"[WARN] {model_name} failed (status={code}): {exc}")
+
+                if code in RETRYABLE_STATUS_CODES and attempt < 2:
+                    wait_seconds = 20
+                    print(f"[INFO] Waiting {wait_seconds}s before retrying {model_name}...")
+                    time.sleep(wait_seconds)
+                    continue
+
+                if code in RETRYABLE_STATUS_CODES or code == 404:
+                    print(f"[INFO] Switching from {model_name} to next fallback model...")
+                    break
+
+                raise
+
+    raise RuntimeError("All Gemini fallback models failed to generate digest.") from last_error
 
 
 def upload_to_firestore(date_str: str, items: list[dict]) -> None:
