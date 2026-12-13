@@ -4,10 +4,10 @@ import ExamCategoriesSection from "../components/sections/ExamCategoriesSection"
 import FeaturedTestsSection from "../components/sections/FeaturedTestsSection";
 import WhyChooseUsSection from "../components/sections/WhyChooseUsSection";
 
-export default function HomePage() {
+export default function HomePage({ itemsCount = 0 }) {
   return (
     <MainLayout>
-      <HeroSection />
+      <HeroSection itemsCount={itemsCount} />
       <ExamCategoriesSection />
       <FeaturedTestsSection />
       <WhyChooseUsSection />

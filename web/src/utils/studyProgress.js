@@ -1,8 +1,8 @@
-import { getAuth } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { db } from "../firebase";
+import { auth, db } from "../firebase";
 
 const STORAGE_KEY = "exam_pulse_study_progress_v1";
+const MISTAKE_STORAGE_KEY = "exam_pulse_mistakes";
 
 export function getTodayIST() {
   return new Intl.DateTimeFormat("en-CA", {
@@ -55,14 +55,12 @@ export function computeStreakStats(progress) {
   const history = progress.history || {};
   const today = getTodayIST();
 
-  // Helper to step back 1 day from YYYY-MM-DD
   const prevDate = (iso) => {
     const [y, m, d] = iso.split("-").map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d - 1));
     return dt.toISOString().slice(0, 10);
   };
 
-  // Current streak: start from today if completed, otherwise check yesterday so streak stays alive all day
   let currentStreak = 0;
   let cursor = isDayCompleted(history[today], progress) ? today : prevDate(today);
 
@@ -71,7 +69,6 @@ export function computeStreakStats(progress) {
     cursor = prevDate(cursor);
   }
 
-  // Longest streak across all recorded dates
   const completedDates = Object.keys(history)
     .filter((d) => isDayCompleted(history[d], progress))
     .sort();
@@ -82,10 +79,10 @@ export function computeStreakStats(progress) {
     if (i === 0) {
       run = 1;
     } else {
-      const expectedNext = (() => {
-        const [y, m, d] = completedDates[i - 1].split("-").map(Number);
-        return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
-      })();
+      const [y, m, d] = completedDates[i - 1].split("-").map(Number);
+      const expectedNext = new Date(Date.UTC(y, m - 1, d + 1))
+        .toISOString()
+        .slice(0, 10);
       run = completedDates[i] === expectedNext ? run + 1 : 1;
     }
     if (run > longestStreak) longestStreak = run;
@@ -126,17 +123,14 @@ export async function loadStudyProgress(uid) {
     const snap = await getDoc(doc(db, "users", uid));
     if (snap.exists() && snap.data().study_progress) {
       const remote = { ...getDefaultProgress(), ...snap.data().study_progress };
-      // Keep whichever version was updated more recently
       if ((remote.updatedAt || 0) >= (local.updatedAt || 0)) {
         saveLocalProgress(remote);
         return { data: remote, source: "firestore" };
       }
-      // Local is newer — push it up to Firestore
       await setDoc(doc(db, "users", uid), { study_progress: local }, { merge: true });
       return { data: local, source: "firestore" };
     }
 
-    // First cloud sync for this user
     if (local.updatedAt > 0) {
       await setDoc(doc(db, "users", uid), { study_progress: local }, { merge: true });
     }
@@ -151,15 +145,7 @@ export async function saveStudyProgress(progress, explicitUid = null) {
   const stamped = { ...progress, updatedAt: Date.now() };
   saveLocalProgress(stamped);
 
-  let uid = explicitUid;
-  if (!uid) {
-    try {
-      uid = getAuth().currentUser?.uid || null;
-    } catch {
-      uid = null;
-    }
-  }
-
+  const uid = explicitUid || auth.currentUser?.uid || null;
   if (!uid) {
     return { data: stamped, source: "local" };
   }
@@ -170,5 +156,51 @@ export async function saveStudyProgress(progress, explicitUid = null) {
   } catch (err) {
     console.warn("Failed to sync progress to Firestore, saved locally:", err);
     return { data: stamped, source: "local" };
+  }
+}
+
+export function loadLocalMistakeVault() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(MISTAKE_STORAGE_KEY) || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function syncMistakeVaultFromCloud(uid) {
+  const local = loadLocalMistakeVault();
+  if (!uid) return local;
+  try {
+    const snap = await getDoc(doc(db, "users", uid));
+    if (snap.exists() && Array.isArray(snap.data().mistake_vault)) {
+      const merged = Array.from(new Set([...snap.data().mistake_vault, ...local]));
+      localStorage.setItem(MISTAKE_STORAGE_KEY, JSON.stringify(merged));
+      if (merged.length !== snap.data().mistake_vault.length) {
+        await setDoc(doc(db, "users", uid), { mistake_vault: merged }, { merge: true });
+      }
+      return merged;
+    }
+    if (local.length > 0) {
+      await setDoc(doc(db, "users", uid), { mistake_vault: local }, { merge: true });
+    }
+  } catch (err) {
+    console.warn("Mistake Vault cloud load skipped:", err);
+  }
+  return local;
+}
+
+export async function persistMistakeVault(vault, uid = null) {
+  try {
+    localStorage.setItem(MISTAKE_STORAGE_KEY, JSON.stringify(vault));
+  } catch {
+    // ignore storage errors
+  }
+  const activeUid = uid || auth.currentUser?.uid || null;
+  if (!activeUid) return;
+  try {
+    await setDoc(doc(db, "users", activeUid), { mistake_vault: vault }, { merge: true });
+  } catch (err) {
+    console.warn("Mistake Vault cloud save skipped:", err);
   }
 }

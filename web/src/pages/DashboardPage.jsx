@@ -1,20 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   Clock,
   Cloud,
   Flame,
   HardDrive,
+  Newspaper,
   Plus,
   RotateCcw,
   Settings,
+  ShieldAlert,
   Target,
   Trophy,
 } from "lucide-react";
 import MainLayout from "../components/layout/MainLayout";
-import { useAuth } from "../context/AuthContext";
+import { TARGET_EXAM_OPTIONS, useAuth } from "../context/AuthContext";
 import {
   computeStreakStats,
   getRecentISTDates,
@@ -30,7 +33,7 @@ export default function DashboardPage({
   mistakeVault = [],
   selectedExam = "All",
 }) {
-  const { user } = useAuth();
+  const { user, updateTargetExam } = useAuth();
   const userId = user?.uid || null;
 
   const [progress, setProgress] = useState(() => loadLocalProgress());
@@ -39,7 +42,9 @@ export default function DashboardPage({
 
   const [editingGoal, setEditingGoal] = useState(false);
   const [goalBriefsInput, setGoalBriefsInput] = useState(progress.dailyGoalBriefs);
-  const [goalMinutesInput, setGoalMinutesInput] = useState(progress.dailyGoalMinutes);
+  const [goalMinutesInput, setGoalMinutesInput] = useState(
+    progress.dailyGoalMinutes
+  );
 
   const today = getTodayIST();
   const recentDays = useMemo(() => getRecentISTDates(7), []);
@@ -80,7 +85,9 @@ export default function DashboardPage({
   const minutesPercent = Math.min(
     100,
     Math.round(
-      ((todayStats.minutesStudied || 0) / Math.max(1, progress.dailyGoalMinutes)) * 100
+      ((todayStats.minutesStudied || 0) /
+        Math.max(1, progress.dailyGoalMinutes)) *
+        100
     )
   );
 
@@ -188,84 +195,99 @@ export default function DashboardPage({
 
   return (
     <MainLayout>
-      <section className="tb-section">
-        <div className="tb-container">
-          <div className="tb-section-head">
+      {/* Aspirant Desk Header */}
+      <section className="border-b border-slate-200 bg-white py-8 sm:py-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <span className="tb-kicker">PROTECTED ASPIRANT DESK</span>
-              <h1>Welcome, {user?.name || user?.displayName || "Aspirant"}</h1>
-              <p className="tb-muted-sm">
-                Signed in as {user?.email || "Guest"} · Primary Track:{" "}
-                {user?.targetExam || selectedExam}
+              <span className="text-xs font-bold uppercase tracking-widest text-indigo-600">
+                Protected Aspirant Desk
+              </span>
+              <h1 className="mt-1 font-display text-2xl font-extrabold text-slate-900 sm:text-3xl">
+                Welcome back, {user?.name || "Aspirant"}
+              </h1>
+              <p className="mt-1 text-sm text-slate-500">
+                {user?.email} · IST Date: {today}
               </p>
             </div>
 
-            <span
-              className="tb-pill"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.4rem",
-              }}
-              title={
-                syncSource === "firestore"
-                  ? "Synced to Firestore under your account"
-                  : "Saved in this browser's localStorage"
-              }
-            >
-              {syncSource === "firestore" ? <Cloud size={14} /> : <HardDrive size={14} />}
-              <span>
-                {saving
-                  ? "Saving..."
-                  : syncSource === "firestore"
-                  ? "Synced to Firestore"
-                  : "Saved Locally"}
-              </span>
-            </span>
-          </div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Target Exam Quick Switcher */}
+              <label className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                <Target className="h-4 w-4 text-indigo-600" />
+                <select
+                  aria-label="Primary Target Exam"
+                  value={user?.targetExam || "SEBI Grade A (IT)"}
+                  onChange={(e) => updateTargetExam(e.target.value)}
+                  className="bg-transparent font-bold text-slate-900 focus:outline-none cursor-pointer"
+                >
+                  {TARGET_EXAM_OPTIONS.map((exam) => (
+                    <option key={exam} value={exam}>
+                      {exam}
+                    </option>
+                  ))}
+                </select>
+              </label>
 
-          {/* Daily Streak & Study Goal Row */}
-          <div className="tb-card-grid-2 tb-mt-lg">
-            {/* Daily Reading Streak Card */}
-            <article className="tb-card" style={{ display: "grid", gap: "1rem" }}>
-              <div className="tb-card-top">
-                <span
-                  className="tb-kicker"
-                  style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
-                >
-                  <Flame size={14} />
-                  <span>DAILY READING STREAK</span>
+              {/* Sync Badge */}
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold ${
+                  syncSource === "firestore"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "bg-amber-50 text-amber-800"
+                }`}
+              >
+                {syncSource === "firestore" ? (
+                  <Cloud className="h-4 w-4" />
+                ) : (
+                  <HardDrive className="h-4 w-4" />
+                )}
+                <span>
+                  {saving
+                    ? "Saving..."
+                    : syncSource === "firestore"
+                    ? "Synced to Cloud"
+                    : "Saved Locally"}
                 </span>
-                <span
-                  className="tb-muted-sm"
-                  style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
-                >
-                  <Trophy size={13} />
-                  Best: {streakStats.longestStreak}d · Active: {streakStats.totalCompletedDays}d
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {/* Streak & Study Goal Row */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Daily Reading Streak Card */}
+          <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-600">
+                  <Flame className="h-4 w-4" />
+                  Daily Reading Streak
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+                  <Trophy className="h-3.5 w-3.5 text-amber-500" />
+                  Best: {streakStats.longestStreak}d · Active:{" "}
+                  {streakStats.totalCompletedDays}d
                 </span>
               </div>
 
-              <div style={{ display: "flex", alignItems: "baseline", gap: "0.5rem" }}>
-                <span style={{ fontSize: "2.4rem", fontWeight: 800, lineHeight: 1 }}>
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="font-display text-5xl font-extrabold text-slate-900">
                   {streakStats.currentStreak}
                 </span>
-                <span className="tb-muted-sm">
+                <span className="text-sm font-medium text-slate-500">
                   {streakStats.currentStreak === 1 ? "day" : "days"} in a row
                 </span>
               </div>
 
               {/* 7-Day Activity Strip */}
-              <div>
-                <div className="tb-muted-sm" style={{ marginBottom: "0.45rem" }}>
+              <div className="mt-6">
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Last 7 Days (IST)
-                </div>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "repeat(7, 1fr)",
-                    gap: "0.4rem",
-                  }}
-                >
+                </p>
+                <div className="grid grid-cols-7 gap-2">
                   {recentDays.map(({ iso, label }) => {
                     const done = isDayCompleted(progress.history?.[iso], progress);
                     const isToday = iso === today;
@@ -273,84 +295,70 @@ export default function DashboardPage({
                       <div
                         key={iso}
                         title={`${iso}: ${done ? "Goal met" : "Not completed"}`}
-                        style={{
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          gap: "0.3rem",
-                          padding: "0.45rem 0.25rem",
-                          borderRadius: "8px",
-                          border: isToday
-                            ? "1.5px solid #18181b"
-                            : "1px solid rgba(24, 24, 27, 0.14)",
-                          background: done ? "#18181b" : "rgba(24, 24, 27, 0.03)",
-                          color: done ? "#faf8f3" : "inherit",
-                        }}
+                        className={`flex flex-col items-center gap-1.5 rounded-xl border py-2.5 text-center transition-colors ${
+                          done
+                            ? "border-indigo-600 bg-indigo-600 text-white"
+                            : isToday
+                            ? "border-indigo-400 bg-indigo-50/60 text-indigo-900"
+                            : "border-slate-200 bg-slate-50 text-slate-500"
+                        }`}
                       >
-                        <span style={{ fontSize: "0.72rem", fontWeight: 600 }}>
-                          {label}
-                        </span>
-                        <CheckCircle2 size={15} style={{ opacity: done ? 1 : 0.25 }} />
+                        <span className="text-[11px] font-bold">{label}</span>
+                        <CheckCircle2
+                          className={`h-4 w-4 ${done ? "opacity-100" : "opacity-25"}`}
+                        />
                       </div>
                     );
                   })}
                 </div>
               </div>
+            </div>
 
-              <div className="tb-card-actions">
-                <button
-                  type="button"
-                  className={`tb-btn ${todayCompleted ? "tb-btn-outline" : "tb-btn-solid"}`}
-                  onClick={handleToggleDayComplete}
-                  style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}
-                >
-                  <CheckCircle2 size={15} />
-                  <span>
-                    {todayCompleted ? "Today's Streak Done" : "Mark Today Done"}
-                  </span>
-                </button>
-              </div>
-            </article>
+            <div className="mt-6 border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={handleToggleDayComplete}
+                className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition-colors sm:w-auto cursor-pointer ${
+                  todayCompleted
+                    ? "border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                    : "bg-indigo-600 text-white hover:bg-indigo-700"
+                }`}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>
+                  {todayCompleted
+                    ? "Today's Streak Completed"
+                    : "Mark Today Done"}
+                </span>
+              </button>
+            </div>
+          </article>
 
-            {/* Daily Study Goal Card */}
-            <article className="tb-card" style={{ display: "grid", gap: "1rem" }}>
-              <div className="tb-card-top">
-                <span
-                  className="tb-kicker"
-                  style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}
-                >
-                  <Target size={14} />
-                  <span>DAILY STUDY GOAL</span>
+          {/* Daily Study Goal Card */}
+          <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600">
+                  <Target className="h-4 w-4" />
+                  Daily Study Goal
                 </span>
 
-                <div style={{ display: "flex", gap: "0.4rem" }}>
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    className="tb-btn tb-btn-outline"
                     onClick={() => setEditingGoal((prev) => !prev)}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "0.3rem",
-                      padding: "0.3rem 0.65rem",
-                      fontSize: "0.8rem",
-                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                   >
-                    <Settings size={13} />
-                    <span>{editingGoal ? "Close" : "Edit Goal"}</span>
+                    <Settings className="h-3.5 w-3.5" />
+                    <span>{editingGoal ? "Close" : "Edit"}</span>
                   </button>
                   <button
                     type="button"
-                    className="tb-btn tb-btn-outline"
                     onClick={handleResetToday}
                     title="Reset today's counters"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      padding: "0.3rem 0.5rem",
-                    }}
+                    className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-50 hover:text-slate-900 cursor-pointer"
                   >
-                    <RotateCcw size={13} />
+                    <RotateCcw className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
@@ -358,23 +366,10 @@ export default function DashboardPage({
               {editingGoal && (
                 <form
                   onSubmit={handleSaveGoals}
-                  style={{
-                    padding: "0.75rem",
-                    borderRadius: "8px",
-                    background: "rgba(24, 24, 27, 0.04)",
-                    border: "1px solid rgba(24, 24, 27, 0.12)",
-                    display: "grid",
-                    gap: "0.65rem",
-                  }}
+                  className="mt-4 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4"
                 >
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: "0.65rem",
-                    }}
-                  >
-                    <label style={{ fontSize: "0.82rem", display: "grid", gap: "0.25rem" }}>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="text-xs font-semibold text-slate-700">
                       <span>Daily Briefs Target</span>
                       <input
                         type="number"
@@ -382,16 +377,11 @@ export default function DashboardPage({
                         max="50"
                         value={goalBriefsInput}
                         onChange={(e) => setGoalBriefsInput(e.target.value)}
-                        style={{
-                          padding: "0.4rem 0.55rem",
-                          borderRadius: "6px",
-                          border: "1px solid rgba(24, 24, 27, 0.25)",
-                          font: "inherit",
-                        }}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
                       />
                     </label>
-                    <label style={{ fontSize: "0.82rem", display: "grid", gap: "0.25rem" }}>
-                      <span>Daily Study Minutes</span>
+                    <label className="text-xs font-semibold text-slate-700">
+                      <span>Daily Minutes</span>
                       <input
                         type="number"
                         min="5"
@@ -399,17 +389,15 @@ export default function DashboardPage({
                         step="5"
                         value={goalMinutesInput}
                         onChange={(e) => setGoalMinutesInput(e.target.value)}
-                        style={{
-                          padding: "0.4rem 0.55rem",
-                          borderRadius: "6px",
-                          border: "1px solid rgba(24, 24, 27, 0.25)",
-                          font: "inherit",
-                        }}
+                        className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
                       />
                     </label>
                   </div>
-                  <div style={{ display: "flex", justifyContent: "flex-end" }}>
-                    <button type="submit" className="tb-btn tb-btn-solid">
+                  <div className="mt-3 flex justify-end">
+                    <button
+                      type="submit"
+                      className="rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 cursor-pointer"
+                    >
                       Save Targets
                     </button>
                   </div>
@@ -417,145 +405,157 @@ export default function DashboardPage({
               )}
 
               {/* Briefs Progress */}
-              <div>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    fontSize: "0.88rem",
-                    marginBottom: "0.35rem",
-                  }}
-                >
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-                    <BookOpen size={14} />
-                    <strong>Current Affairs Briefs</strong>
+              <div className="mt-5">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                    <BookOpen className="h-4 w-4 text-indigo-600" />
+                    Current Affairs Briefs
                   </span>
-                  <span>
-                    {todayStats.briefsRead || 0} / {progress.dailyGoalBriefs} ({briefsPercent}%)
+                  <span className="font-bold text-slate-700">
+                    {todayStats.briefsRead || 0} / {progress.dailyGoalBriefs}{" "}
+                    <span className="text-xs text-slate-400">
+                      ({briefsPercent}%)
+                    </span>
                   </span>
                 </div>
-                <div
-                  style={{
-                    height: "9px",
-                    borderRadius: "999px",
-                    background: "rgba(24, 24, 27, 0.12)",
-                    overflow: "hidden",
-                  }}
-                >
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    style={{
-                      width: `${briefsPercent}%`,
-                      height: "100%",
-                      background: "#18181b",
-                      transition: "width 0.25s ease",
-                    }}
+                    className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                    style={{ width: `${briefsPercent}%` }}
                   />
                 </div>
-                <div style={{ display: "flex", gap: "0.45rem", marginTop: "0.5rem" }}>
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    className="tb-btn tb-btn-outline"
                     onClick={() => handleLogBriefs(1)}
-                    style={{ fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 cursor-pointer"
                   >
-                    <Plus size={13} /> 1 Brief
+                    <Plus className="h-3.5 w-3.5" /> 1 Brief
                   </button>
                   <button
                     type="button"
-                    className="tb-btn tb-btn-outline"
                     onClick={() => handleLogBriefs(3)}
-                    style={{ fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50 cursor-pointer"
                   >
-                    <Plus size={13} /> 3 Briefs
+                    <Plus className="h-3.5 w-3.5" /> 3 Briefs
                   </button>
                 </div>
               </div>
 
-              {/* Study Minutes Progress */}
-              <div>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    fontSize: "0.88rem",
-                    marginBottom: "0.35rem",
-                  }}
-                >
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-                    <Clock size={14} />
-                    <strong>Focused Study Time</strong>
+              {/* Minutes Progress */}
+              <div className="mt-5">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                    <Clock className="h-4 w-4 text-emerald-600" />
+                    Focused Study Time
                   </span>
-                  <span>
-                    {todayStats.minutesStudied || 0} / {progress.dailyGoalMinutes} min ({minutesPercent}%)
+                  <span className="font-bold text-slate-700">
+                    {todayStats.minutesStudied || 0} / {progress.dailyGoalMinutes}{" "}
+                    min{" "}
+                    <span className="text-xs text-slate-400">
+                      ({minutesPercent}%)
+                    </span>
                   </span>
                 </div>
-                <div
-                  style={{
-                    height: "9px",
-                    borderRadius: "999px",
-                    background: "rgba(24, 24, 27, 0.12)",
-                    overflow: "hidden",
-                  }}
-                >
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    style={{
-                      width: `${minutesPercent}%`,
-                      height: "100%",
-                      background: "#18181b",
-                      transition: "width 0.25s ease",
-                    }}
+                    className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+                    style={{ width: `${minutesPercent}%` }}
                   />
                 </div>
-                <div style={{ display: "flex", gap: "0.45rem", marginTop: "0.5rem" }}>
+                <div className="mt-2.5 flex flex-wrap gap-2">
                   <button
                     type="button"
-                    className="tb-btn tb-btn-outline"
                     onClick={() => handleLogMinutes(15)}
-                    style={{ fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 cursor-pointer"
                   >
-                    <Plus size={13} /> 15 min
+                    <Plus className="h-3.5 w-3.5" /> 15 min
                   </button>
                   <button
                     type="button"
-                    className="tb-btn tb-btn-outline"
                     onClick={() => handleLogMinutes(30)}
-                    style={{ fontSize: "0.8rem", display: "inline-flex", alignItems: "center", gap: "0.25rem" }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 cursor-pointer"
                   >
-                    <Plus size={13} /> 30 min
+                    <Plus className="h-3.5 w-3.5" /> 30 min
                   </button>
                 </div>
               </div>
-            </article>
+            </div>
+          </article>
+        </div>
+
+        {/* Summary KPI Cards */}
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                <Newspaper className="h-5 w-5" />
+              </span>
+              <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                Daily Gazette
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-extrabold text-slate-900">
+                {items.length} Unique Briefs
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Non-repeated official PIB, RBI &amp; SEBI briefs in newspaper style.
+              </p>
+            </div>
+            <Link
+              to="/current-affairs"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-700"
+            >
+              <span>Open Broadsheet Gazette</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          {/* Existing Summary Row */}
-          <div className="tb-card-grid-3 tb-mt-lg">
-            <div className="tb-card">
-              <span className="tb-kicker">DAILY GAZETTE</span>
-              <h2>{items.length} Briefs Ready</h2>
-              <p>Latest structured briefs from official feeds.</p>
-              <Link to="/current-affairs" className="tb-btn tb-btn-outline">
-                Open Current Affairs
-              </Link>
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                <ShieldAlert className="h-5 w-5" />
+              </span>
+              <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                Mistake Vault
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-extrabold text-slate-900">
+                {mistakeVault.length} Saved Topics
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Re-attempt missed questions until your accuracy hits 100%.
+              </p>
             </div>
+            <Link
+              to="/test-series"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-700"
+            >
+              <span>Launch Mistake Re-Test</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
 
-            <div className="tb-card">
-              <span className="tb-kicker">MISTAKE VAULT</span>
-              <h2>{mistakeVault.length} Saved Topics</h2>
-              <p>Review missed topics in a focused re-test.</p>
-              <Link to="/test-series" className="tb-btn tb-btn-solid">
-                Go to Test Series
-              </Link>
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <Target className="h-5 w-5" />
+              </span>
+              <p className="mt-4 text-xs font-bold uppercase tracking-wider text-slate-400">
+                Active Target Track
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-extrabold text-slate-900">
+                {user?.targetExam || selectedExam}
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Explore 2026–2027 notification windows &amp; syllabus patterns.
+              </p>
             </div>
-
-            <div className="tb-card">
-              <span className="tb-kicker">EXAM TARGET</span>
-              <h2>{user?.targetExam || selectedExam}</h2>
-              <p>Active filter across tests and current affairs.</p>
-              <Link to="/exams" className="tb-btn tb-btn-outline">
-                Browse Exam Streams
-              </Link>
-            </div>
+            <Link
+              to="/exams"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-indigo-600 hover:text-indigo-700"
+            >
+              <span>Browse Exam Directory</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
       </section>

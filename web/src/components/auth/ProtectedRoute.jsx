@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 export default function ProtectedRoute({ children }) {
@@ -6,7 +7,12 @@ export default function ProtectedRoute({ children }) {
   const location = useLocation();
 
   if (loading) {
-    return <div className="tb-status">Checking aspirant session...</div>;
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-slate-50 text-slate-600">
+        <Loader2 className="w-7 h-7 animate-spin text-indigo-600" />
+        <p className="text-sm font-medium">Verifying aspirant session...</p>
+      </div>
+    );
   }
 
   if (!isAuthenticated) {

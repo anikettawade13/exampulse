@@ -1,0 +1,1 @@
+"""ExamPulse modular current affairs ingestion and enrichment pipeline."""

@@ -1,0 +1,74 @@
+[
+  {
+    "triggers": ["rbi", "reserve bank of india", "monetary policy", "repo"],
+    "facts": [
+      "Reserve Bank of India (RBI) was established on 1 April 1935 under the RBI Act, 1934 and nationalised in 1949.",
+      "RBI Headquarters: Mumbai, Maharashtra; Monetary Policy Committee (MPC) comprises 6 members.",
+      "Key policy rates reviewed bi-monthly include Repo Rate, Standing Deposit Facility (SDF), and Marginal Standing Facility (MSF)."
+    ]
+  },
+  {
+    "triggers": ["sebi", "securities and exchange board", "stock market", "mutual fund"],
+    "facts": [
+      "Securities and Exchange Board of India (SEBI) gained statutory powers on 30 January 1992 under the SEBI Act, 1992.",
+      "SEBI Headquarters: Mumbai, Maharashtra; regulates equities, debt, derivatives, and mutual funds.",
+      "SCORES is SEBI's online grievance redressal platform for securities market investors."
+    ]
+  },
+  {
+    "triggers": ["nabard", "rural development", "agriculture"],
+    "facts": [
+      "NABARD was established on 12 July 1982 on the recommendations of the B. Sivaraman Committee.",
+      "NABARD Headquarters: Mumbai, Maharashtra; supervises Regional Rural Banks (RRBs) and Cooperative Banks.",
+      "Rural Infrastructure Development Fund (RIDF) is maintained by NABARD."
+    ]
+  },
+  {
+    "triggers": ["irdai", "lic", "insurance"],
+    "facts": [
+      "Insurance Regulatory and Development Authority of India (IRDAI) was constituted under the IRDA Act, 1999; Headquarters: Hyderabad.",
+      "Life Insurance Corporation of India (LIC) was established on 1 September 1956 under the LIC Act, 1956.",
+      "Bima Sugam is IRDAI's unified digital insurance marketplace initiative."
+    ]
+  },
+  {
+    "triggers": ["nic", "meity", "digital india", "cyber", "semiconductor", "artificial intelligence"],
+    "facts": [
+      "National Informatics Centre (NIC) was established in 1976 under the Ministry of Electronics and Information Technology (MeitY).",
+      "India Semiconductor Mission (ISM) operates as an independent business division within Digital India Corporation.",
+      "CERT-In (Indian Computer Emergency Response Team) is the national nodal agency under Section 70B of the IT Act, 2000."
+    ]
+  },
+  {
+    "triggers": ["isro", "space", "satellite", "pslv", "gslv", "lvm3"],
+    "facts": [
+      "Indian Space Research Organisation (ISRO) was founded on 15 August 1969; Headquarters: Bengaluru, Karnataka.",
+      "Primary launch port: Satish Dhawan Space Centre (SDSC SHAR), Sriharikota, Andhra Pradesh.",
+      "NewSpace India Limited (NSIL) is the commercial arm of ISRO under the Department of Space."
+    ]
+  },
+  {
+    "triggers": ["drdo", "missile", "defence", "navy", "army", "air force"],
+    "facts": [
+      "Defence Research and Development Organisation (DRDO) was formed in 1958; Headquarters: New Delhi.",
+      "Integrated Guided Missile Development Programme (IGMDP) developed Prithvi, Agni, Trishul, Nag, and Akash.",
+      "Defence Acquisition Council (DAC) is chaired by the Union Minister of Defence."
+    ]
+  },
+  {
+    "triggers": ["supreme court", "constitution", "bill", "parliament", "act"],
+    "facts": [
+      "Supreme Court of India was inaugurated on 28 January 1950 under Part V (Articles 124–147) of the Constitution.",
+      "Article 110 defines Money Bills, while Article 112 covers the Annual Financial Statement (Union Budget).",
+      "Joint sitting of both Houses of Parliament is summoned by the President under Article 108."
+    ]
+  },
+  {
+    "triggers": ["climate", "wetland", "ramsar", "tiger", "wildlife", "forest"],
+    "facts": [
+      "Wildlife (Protection) Act was enacted in 1972; Environment (Protection) Act was enacted in 1986.",
+      "Project Tiger was launched in 1973 and is administered by the National Tiger Conservation Authority (NTCA).",
+      "Ramsar Convention on Wetlands (1971) designates Wetlands of International Importance."
+    ]
+  }
+]

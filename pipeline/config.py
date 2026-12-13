@@ -1,0 +1,212 @@
+from datetime import timedelta, timezone
+from pathlib import Path
+
+RSS_FEEDS = [
+    ("PIB India", "https://www.pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3"),
+    ("RBI Press Releases", "https://rbi.org.in/pressreleases_rss.xml"),
+    ("RBI Notifications", "https://rbi.org.in/notifications_rss.xml"),
+    ("SEBI Press Releases", "https://www.sebi.gov.in/sebirss.xml"),
+    ("The Hindu National", "https://www.thehindu.com/news/national/feeder/default.rss"),
+    ("The Hindu Economy", "https://www.thehindu.com/business/Economy/feeder/default.rss"),
+]
+
+OUTPUT_JSON = Path("daily_ca.json")
+WEB_DATA_JSON = Path("web/public/data/daily_ca.json")
+SERVICE_ACCOUNT_PATH = Path("serviceAccountKey.json")
+STATIC_GK_PATH = Path(__file__).resolve().parent / "static_gk.json"
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+TARGET_DAILY_ITEMS = 40
+MAX_FULLTEXT_FETCHES = 20
+AI_ENRICH_TOP_N = 8
+
+GEMINI_MODELS = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.1-flash-lite",
+]
+RETRYABLE_STATUS_CODES = {429, 500, 503, 504}
+
+EXCLUDE_KEYWORDS = [
+    "tender",
+    "corrigendum",
+    "auction of state development loans",
+    "underwriting auction",
+    "horoscope",
+    "weather forecast for",
+    "sensex",
+    "nifty",
+]
+
+HIGH_YIELD_KEYWORDS = [
+    "rbi",
+    "sebi",
+    "repo",
+    "inflation",
+    "gdp",
+    "cabinet",
+    "parliament",
+    "bill",
+    "act",
+    "supreme court",
+    "scheme",
+    "yojana",
+    "policy",
+    "commission",
+    "committee",
+    "index",
+    "report",
+    "summit",
+    "treaty",
+    "mou",
+    "isro",
+    "drdo",
+    "satellite",
+    "missile",
+    "defence",
+    "exercise",
+    "climate",
+    "biodiversity",
+    "tiger",
+    "wetland",
+    "award",
+    "ratna",
+    "padma",
+    "olympic",
+    "championship",
+    "world cup",
+    "bank",
+    "nabard",
+    "upi",
+    "digital",
+    "ai ",
+    "semiconductor",
+]
+
+CATEGORY_RULES = {
+    "Polity, Governance & Schemes": [
+        "cabinet",
+        "parliament",
+        "bill",
+        "act",
+        "supreme court",
+        "high court",
+        "constitution",
+        "ministry",
+        "scheme",
+        "yojana",
+        "mission",
+        "governance",
+        "election",
+        "commission",
+        "ordinance",
+        "panchayat",
+        "state government",
+        "rbi",
+        "sebi",
+        "repo",
+        "monetary policy",
+        "budget",
+        "tax",
+        "gst",
+        "nabard",
+        "banking",
+    ],
+    "Science, Tech & Defence": [
+        "isro",
+        "drdo",
+        "space",
+        "satellite",
+        "launch",
+        "missile",
+        "navy",
+        "army",
+        "air force",
+        "defence",
+        "exercise",
+        "quantum",
+        "semiconductor",
+        "artificial intelligence",
+        "cyber",
+        "supercomputer",
+        "vaccine",
+        "biotech",
+        "research",
+    ],
+    "Environment & Social Issues": [
+        "climate",
+        "environment",
+        "forest",
+        "wildlife",
+        "tiger",
+        "elephant",
+        "wetland",
+        "ramsar",
+        "emission",
+        "carbon",
+        "renewable",
+        "solar",
+        "green hydrogen",
+        "pollution",
+        "health",
+        "education",
+        "nutrition",
+        "poverty",
+        "sanitation",
+    ],
+    "Sports, Awards & People": [
+        "award",
+        "prize",
+        "nobel",
+        "padma",
+        "bharat ratna",
+        "sahitya",
+        "khel ratna",
+        "arjuna",
+        "championship",
+        "tournament",
+        "medal",
+        "olympic",
+        "paralympic",
+        "chess",
+        "cricket",
+        "badminton",
+        "hockey",
+        "athletics",
+        "appointed",
+        "passes away",
+    ],
+    "National & International News": [
+        "summit",
+        "bilateral",
+        "mou",
+        "agreement",
+        "united nations",
+        "g20",
+        "brics",
+        "asean",
+        "sco",
+        "quad",
+        "imf",
+        "world bank",
+        "wto",
+        "foreign",
+        "export",
+        "import",
+        "trade",
+        "corridor",
+        "infrastructure",
+        "railway",
+    ],
+}
+
+HTTP_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/128.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/rss+xml, application/xml, text/xml, text/html, */*;q=0.8",
+}

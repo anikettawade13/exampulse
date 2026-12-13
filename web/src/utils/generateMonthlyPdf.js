@@ -1,6 +1,7 @@
 import { collection, getDocs, orderBy, query, where } from "firebase/firestore";
 import { jsPDF } from "jspdf";
 import { db } from "../firebase";
+import { normalizeNewsTitle, normalizeNewsUrl } from "./caFeedUtils";
 
 function cleanPdfText(value) {
   if (!value) return "";
@@ -41,6 +42,26 @@ function formatEditionHeading(dateStr) {
     .toUpperCase();
 }
 
+function groupItemsByEditionDate(items = [], monthKey = "", fallbackDate = "") {
+  const grouped = new Map();
+
+  for (const item of items) {
+    if (!item) continue;
+    const rawDate = item.edition_date || fallbackDate || `${monthKey}-01`;
+    if (monthKey && /^\d{4}-\d{2}/.test(rawDate) && !rawDate.startsWith(monthKey)) {
+      continue;
+    }
+    if (!grouped.has(rawDate)) {
+      grouped.set(rawDate, []);
+    }
+    grouped.get(rawDate).push(item);
+  }
+
+  return Array.from(grouped.entries())
+    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+    .map(([date, dayItems]) => ({ date, items: dayItems }));
+}
+
 export async function downloadMonthlyCurrentAffairsPdf({
   monthKey,
   selectedExam = "All",
@@ -68,29 +89,47 @@ export async function downloadMonthlyCurrentAffairsPdf({
   }
 
   if (editions.length === 0 && fallbackItems.length > 0) {
-    editions = [
-      {
-        date: fallbackDate || startDate,
-        items: fallbackItems,
-      },
-    ];
+    editions = groupItemsByEditionDate(fallbackItems, monthKey, fallbackDate);
   }
 
-  // Filter by active exam tag if user selected a specific exam
+  // Filter by exam tag and deduplicate across all days in the month (keeping earliest date)
+  const seenUrls = new Set();
+  const seenTitles = new Set();
+
   editions = editions
-    .map((ed) => ({
-      date: ed.date,
-      items:
+    .map((ed) => {
+      const examFiltered =
         selectedExam === "All"
           ? ed.items
           : ed.items.filter((item) =>
               (item.exam_tags || []).includes(selectedExam)
-            ),
-    }))
+            );
+
+      const uniqueDayItems = [];
+      for (const item of examFiltered) {
+        if (!item || !item.title) continue;
+        const normUrl = normalizeNewsUrl(item.source_url);
+        const normTitle = normalizeNewsTitle(item.title);
+
+        if (normUrl && seenUrls.has(normUrl)) continue;
+        if (normTitle && seenTitles.has(normTitle)) continue;
+
+        if (normUrl) seenUrls.add(normUrl);
+        if (normTitle) seenTitles.add(normTitle);
+        uniqueDayItems.push(item);
+      }
+
+      return {
+        date: ed.date,
+        items: uniqueDayItems,
+      };
+    })
     .filter((ed) => ed.items.length > 0);
 
   if (editions.length === 0) {
-    throw new Error(`No current affairs briefs found for ${formatMonthLabel(monthKey)}.`);
+    throw new Error(
+      `No current affairs briefs found for ${formatMonthLabel(monthKey)}.`
+    );
   }
 
   const totalBriefs = editions.reduce((sum, ed) => sum + ed.items.length, 0);
@@ -124,7 +163,7 @@ export async function downloadMonthlyCurrentAffairsPdf({
     cleanPdfText(
       `MONTHLY CURRENT AFFAIRS COMPENDIUM | ${monthLabel.toUpperCase()} | ${
         selectedExam === "All" ? "ALL EXAMS" : selectedExam.toUpperCase()
-      } (${totalBriefs} BRIEFS)`
+      } (${totalBriefs} UNIQUE BRIEFS)`
     ),
     pageWidth / 2,
     y,

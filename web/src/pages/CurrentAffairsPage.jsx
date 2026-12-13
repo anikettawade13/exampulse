@@ -1,11 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Calendar,
+  CheckCircle2,
   Download,
   ExternalLink,
   Eye,
   EyeOff,
+  HelpCircle,
   Image as ImageIcon,
+  Search,
+  X,
+  XCircle,
 } from "lucide-react";
 import MermaidChart from "../MermaidChart";
 import MainLayout from "../components/layout/MainLayout";
@@ -30,7 +35,7 @@ function escapeRegExp(str) {
 }
 
 function formatBroadsheetDate(dateStr) {
-  if (!dateStr) return "DAILY EDITION";
+  if (!dateStr || dateStr === "All") return "CONTINUOUS NON-REPEATED EDITION";
   const parts = dateStr.split("-").map(Number);
   if (parts.length !== 3 || parts.some(isNaN)) return dateStr;
   const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
@@ -48,13 +53,11 @@ function formatBroadsheetDate(dateStr) {
 function GazetteCrest() {
   return (
     <svg
-      width="74"
-      height="54"
+      className="h-10 w-14 shrink-0 sm:h-14 sm:w-20"
       viewBox="0 0 120 88"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
-      style={{ flexShrink: 0 }}
     >
       <path
         d="M60 10V18M45 14L49 21M75 14L71 21M34 24L41 28M86 24L79 28"
@@ -100,42 +103,166 @@ function GazetteCrest() {
   );
 }
 
+function InlineBriefQuiz({ mcqs = [], briefTitle, onRecordMistake }) {
+  const [open, setOpen] = useState(false);
+  const [pickedMap, setPickedMap] = useState({});
+
+  if (!Array.isArray(mcqs) || mcqs.length === 0) return null;
+
+  const handleChoose = (qIdx, opt, answer) => {
+    if (pickedMap[qIdx] !== undefined) return;
+    setPickedMap((prev) => ({ ...prev, [qIdx]: opt }));
+    if (opt !== answer && onRecordMistake) {
+      onRecordMistake(briefTitle);
+    }
+  };
+
+  return (
+    <div className="mt-4 border-t border-stone-300/80 pt-3">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-900 hover:underline cursor-pointer"
+      >
+        <HelpCircle className="h-3.5 w-3.5" />
+        <span>
+          {open
+            ? "Hide Quick Drill MCQ"
+            : `Test Yourself (${mcqs.length} Quick ${
+                mcqs.length === 1 ? "MCQ" : "MCQs"
+              })`}
+        </span>
+      </button>
+
+      {open && (
+        <div className="mt-3 space-y-3">
+          {mcqs.map((mcq, qIdx) => {
+            const picked = pickedMap[qIdx];
+            const answered = picked !== undefined;
+            return (
+              <div
+                key={qIdx}
+                className="border border-stone-300 bg-[#f4efe3] p-3.5"
+              >
+                <p className="font-editorial text-sm font-semibold text-zinc-900">
+                  Q{qIdx + 1}. {mcq.question}
+                </p>
+                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {(mcq.options || []).map((opt) => {
+                    let cls =
+                      "border-stone-400/70 bg-[#fcfaf4] text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec]";
+                    if (answered) {
+                      if (opt === mcq.answer) {
+                        cls =
+                          "border-emerald-700 bg-emerald-100 text-emerald-950 font-semibold";
+                      } else if (opt === picked) {
+                        cls = "border-rose-700 bg-rose-100 text-rose-950";
+                      } else {
+                        cls = "border-stone-300 bg-[#f7f4ec] text-zinc-500";
+                      }
+                    }
+                    return (
+                      <button
+                        key={opt}
+                        type="button"
+                        disabled={answered}
+                        onClick={() => handleChoose(qIdx, opt, mcq.answer)}
+                        className={`border px-3 py-2 text-left text-xs transition-colors cursor-pointer disabled:cursor-default ${cls}`}
+                      >
+                        {opt}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {answered && (
+                  <div className="mt-2.5 flex items-start gap-2 border-t border-stone-300/80 pt-2 text-xs text-zinc-800">
+                    {picked === mcq.answer ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                    ) : (
+                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                    )}
+                    <span>
+                      <strong>
+                        {picked === mcq.answer
+                          ? "Correct!"
+                          : `Saved to Mistake Vault · Answer: ${mcq.answer}`}
+                      </strong>
+                      {mcq.explanation ? ` — ${mcq.explanation}` : ""}
+                    </span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function CurrentAffairsPage({
   items = [],
   filteredItems = [],
   availableDates = [],
-  selectedDate = "",
+  selectedDate = "All",
   setSelectedDate,
   loadingCa = false,
   selectedExam = "All",
   setSelectedExam,
   selectedCategory = "All",
   setSelectedCategory,
+  onRecordMistake,
 }) {
   const [blurMode, setBlurMode] = useState(false);
   const [revealedKeys, setRevealedKeys] = useState({});
   const [selectedMonth, setSelectedMonth] = useState("");
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const availableMonths = Array.from(
-    new Set(
-      availableDates
-        .filter((d) => /^\d{4}-\d{2}/.test(d))
-        .map((d) => d.slice(0, 7))
-    )
+  const availableMonths = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          availableDates
+            .filter((d) => /^\d{4}-\d{2}/.test(d))
+            .map((d) => d.slice(0, 7))
+        )
+      ),
+    [availableDates]
   );
 
   useEffect(() => {
-    if (selectedDate && /^\d{4}-\d{2}/.test(selectedDate)) {
+    if (
+      selectedDate &&
+      selectedDate !== "All" &&
+      /^\d{4}-\d{2}/.test(selectedDate)
+    ) {
       setSelectedMonth(selectedDate.slice(0, 7));
     } else if (availableMonths.length > 0 && !selectedMonth) {
       setSelectedMonth(availableMonths[0]);
     }
-  }, [selectedDate]);
+  }, [selectedDate, availableMonths, selectedMonth]);
 
   const activeMonth =
     selectedMonth ||
-    (selectedDate ? selectedDate.slice(0, 7) : availableMonths[0] || "2026-12");
+    (selectedDate &&
+    selectedDate !== "All" &&
+    /^\d{4}-\d{2}/.test(selectedDate)
+      ? selectedDate.slice(0, 7)
+      : availableMonths[0] || "2026-12");
+
+  const visibleBriefs = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return filteredItems;
+    return filteredItems.filter(
+      (item) =>
+        (item.title || "").toLowerCase().includes(q) ||
+        (item.core_fact || "").toLowerCase().includes(q) ||
+        (item.source || "").toLowerCase().includes(q) ||
+        (item.category || "").toLowerCase().includes(q)
+    );
+  }, [filteredItems, searchQuery]);
 
   const handleDownloadMonthlyPdf = async () => {
     if (downloadingPdf) return;
@@ -144,7 +271,10 @@ export default function CurrentAffairsPage({
       await downloadMonthlyCurrentAffairsPdf({
         monthKey: activeMonth,
         selectedExam,
-        fallbackDate: selectedDate,
+        fallbackDate:
+          selectedDate && selectedDate !== "All"
+            ? selectedDate
+            : availableDates[0] || "",
         fallbackItems: items,
       });
     } catch (err) {
@@ -159,7 +289,8 @@ export default function CurrentAffairsPage({
     setRevealedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const renderCoreFact = (text, keyFigures = [], itemIndex) => {
+  const renderCoreFact = (text, keyFigures = [], itemKey) => {
+    if (!text) return null;
     if (!blurMode || !keyFigures || keyFigures.length === 0) {
       return text;
     }
@@ -182,7 +313,7 @@ export default function CurrentAffairsPage({
       );
       if (!isFigure) return <span key={idx}>{part}</span>;
 
-      const revealKey = `${itemIndex}-${idx}`;
+      const revealKey = `${itemKey}-${idx}`;
       const isRevealed = Boolean(revealedKeys[revealKey]);
 
       return (
@@ -190,17 +321,11 @@ export default function CurrentAffairsPage({
           key={idx}
           onClick={() => toggleReveal(revealKey)}
           title={isRevealed ? "Click to blur" : "Click to reveal figure"}
-          style={{
-            cursor: "pointer",
-            padding: "0.05rem 0.35rem",
-            borderRadius: "4px",
-            background: isRevealed
-              ? "rgba(16, 185, 129, 0.15)"
-              : "rgba(148, 163, 184, 0.25)",
-            filter: isRevealed ? "none" : "blur(5px)",
-            transition: "filter 0.2s ease",
-            userSelect: "none",
-          }}
+          className={`inline-block cursor-pointer select-none rounded px-1.5 py-0.5 transition-all ${
+            isRevealed
+              ? "bg-emerald-200/70 blur-none"
+              : "bg-zinc-900/15 blur-[5px] hover:bg-zinc-900/25"
+          }`}
         >
           {part}
         </span>
@@ -209,380 +334,367 @@ export default function CurrentAffairsPage({
   };
 
   return (
-    <MainLayout>
-      <div className="tb-page tb-container">
-        {/* Newspaper Broadsheet Masthead */}
-        <header style={{ marginBottom: "1.5rem", paddingTop: "0.25rem" }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "0.4rem",
-              fontSize: "0.72rem",
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: "#52525b",
-              paddingBottom: "0.45rem",
-              borderBottom: "1px solid rgba(24, 24, 27, 0.25)",
-            }}
-          >
+    <MainLayout bgClass="gazette-paper">
+      <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {/* Classic Broadsheet Newspaper Masthead */}
+        <header className="mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900/25 pb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600 sm:text-xs">
             <span>OFFICIAL RSS GAZETTE</span>
-            <span>BANKING / RBI • UPSC • SSC • STATE PSC</span>
+            <span className="hidden sm:inline">
+              BANKING / RBI • UPSC • SSC • STATE PSC
+            </span>
             <span>ALL-INDIA EDITION</span>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "clamp(0.6rem, 2vw, 1.35rem)",
-              padding: "1rem 0.25rem 0.85rem",
-              textAlign: "center",
-              flexWrap: "wrap",
-            }}
-          >
-            <span
-              style={{
-                fontFamily:
-                  "'Playfair Display', 'Didot', 'Bodoni MT', 'Times New Roman', Georgia, serif",
-                fontSize: "clamp(2.2rem, 5.5vw, 4.1rem)",
-                fontWeight: 500,
-                letterSpacing: "0.06em",
-                lineHeight: 0.95,
-                color: "#18181b",
-                transform: "scaleY(1.12)",
-              }}
-            >
+          <div className="flex flex-wrap items-center justify-center gap-3 py-4 text-center sm:gap-5 sm:py-5">
+            <span className="font-gazette text-3xl font-bold tracking-[0.06em] text-zinc-900 sm:text-5xl lg:text-6xl">
               THE
             </span>
-
             <GazetteCrest />
-
-            <span
-              style={{
-                fontFamily:
-                  "'Playfair Display', 'Didot', 'Bodoni MT', 'Times New Roman', Georgia, serif",
-                fontSize: "clamp(2.2rem, 5.5vw, 4.1rem)",
-                fontWeight: 500,
-                letterSpacing: "0.05em",
-                lineHeight: 0.95,
-                color: "#18181b",
-                transform: "scaleY(1.12)",
-              }}
-            >
+            <span className="font-gazette text-3xl font-bold tracking-[0.05em] text-zinc-900 sm:text-5xl lg:text-6xl">
               EXAM PULSE
             </span>
           </div>
 
-          {/* Broadsheet Double-Rule Dateline & Interactive Controls */}
-          <div
-            style={{
-              borderTop: "2px solid #18181b",
-              borderBottom: "2px solid #18181b",
-              padding: "2px 0",
-            }}
-          >
-            <div
-              style={{
-                borderTop: "1px solid rgba(24, 24, 27, 0.35)",
-                borderBottom: "1px solid rgba(24, 24, 27, 0.35)",
-                padding: "0.55rem 0.25rem",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: "0.75rem",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: "0.5rem",
-                  fontSize: "0.8rem",
-                  fontWeight: 600,
-                  letterSpacing: "0.08em",
-                  color: "#18181b",
-                }}
-              >
+          {/* Double-Rule Newspaper Dateline & Controls */}
+          <div className="border-y-2 border-zinc-900 py-0.5">
+            <div className="flex flex-col justify-between gap-3 border-y border-zinc-900/35 px-1 py-2.5 lg:flex-row lg:items-center">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.08em] text-zinc-900">
                 <span>{formatBroadsheetDate(selectedDate)}</span>
-                <span style={{ opacity: 0.45 }}>|</span>
-                <span style={{ fontWeight: 500, color: "#3f3f46" }}>
-                  {filteredItems.length}{" "}
-                  {filteredItems.length === 1 ? "BRIEF" : "BRIEFS"}
+                <span className="opacity-40">|</span>
+                <span className="font-semibold text-zinc-600">
+                  {visibleBriefs.length}{" "}
+                  {visibleBriefs.length === 1 ? "BRIEF" : "BRIEFS"}
                 </span>
               </div>
 
-              <div
-                style={{
-                  display: "flex",
-                  gap: "0.55rem",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                }}
-              >
-                {availableDates.length > 0 && (
-                  <label className="tb-btn tb-btn-outline" style={{ gap: "0.4rem" }}>
-                    <Calendar size={15} />
-                    <select
-                      value={selectedDate}
-                      onChange={(e) => setSelectedDate(e.target.value)}
-                      style={{
-                        border: "none",
-                        background: "transparent",
-                        font: "inherit",
-                        color: "inherit",
-                        cursor: "pointer",
-                        outline: "none",
-                      }}
-                    >
-                      {availableDates.map((date) => (
-                        <option key={date} value={date}>
-                          {date}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Date Picker */}
+                <label className="inline-flex items-center gap-1.5 border border-zinc-900 bg-[#fcfaf4] px-2.5 py-1.5 text-xs font-semibold text-zinc-900">
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
+                  <select
+                    aria-label="Filter by edition date"
+                    value={selectedDate || "All"}
+                    onChange={(e) => setSelectedDate(e.target.value)}
+                    className="bg-transparent font-semibold text-zinc-900 focus:outline-none cursor-pointer"
+                  >
+                    <option value="All">All Dates (Non-Repeated)</option>
+                    {availableDates.map((date) => (
+                      <option key={date} value={date}>
+                        {date}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
+                {/* Recall Blur Toggle */}
                 <button
                   type="button"
-                  className={`tb-btn ${blurMode ? "tb-btn-solid" : "tb-btn-outline"}`}
                   onClick={() => {
                     setBlurMode((prev) => !prev);
                     setRevealedKeys({});
                   }}
+                  className={`inline-flex items-center gap-1.5 border border-zinc-900 px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                    blurMode
+                      ? "bg-zinc-900 text-[#f7f4ec]"
+                      : "bg-[#fcfaf4] text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec]"
+                  }`}
                 >
-                  {blurMode ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {blurMode ? (
+                    <EyeOff className="h-3.5 w-3.5" />
+                  ) : (
+                    <Eye className="h-3.5 w-3.5" />
+                  )}
                   <span>{blurMode ? "Recall Blur: ON" : "Recall Blur: OFF"}</span>
                 </button>
 
-                {/* Monthly PDF Download Group */}
-                <div
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "0.35rem",
-                  }}
-                >
-                  {availableMonths.length > 1 && (
-                    <select
-                      aria-label="Select month for PDF"
-                      value={activeMonth}
-                      onChange={(e) => setSelectedMonth(e.target.value)}
-                      className="tb-btn tb-btn-outline"
-                      style={{ cursor: "pointer" }}
-                    >
-                      {availableMonths.map((m) => (
-                        <option key={m} value={m}>
-                          {formatMonthLabel(m)}
-                        </option>
-                      ))}
-                    </select>
-                  )}
-
-                  <button
-                    type="button"
-                    className="tb-btn tb-btn-solid"
-                    onClick={handleDownloadMonthlyPdf}
-                    disabled={downloadingPdf || loadingCa}
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "0.4rem",
-                      opacity: downloadingPdf ? 0.7 : 1,
-                    }}
+                {/* Monthly PDF Selector + Download */}
+                {availableMonths.length > 1 && (
+                  <select
+                    aria-label="Select month for PDF"
+                    value={activeMonth}
+                    onChange={(e) => setSelectedMonth(e.target.value)}
+                    className="border border-zinc-900 bg-[#fcfaf4] px-2.5 py-1.5 text-xs font-semibold text-zinc-900 cursor-pointer"
                   >
-                    <Download size={15} />
-                    <span>
-                      {downloadingPdf
-                        ? "Preparing PDF..."
-                        : `Download ${formatMonthLabel(activeMonth)} PDF`}
-                    </span>
-                  </button>
-                </div>
+                    {availableMonths.map((m) => (
+                      <option key={m} value={m}>
+                        {formatMonthLabel(m)}
+                      </option>
+                    ))}
+                  </select>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleDownloadMonthlyPdf}
+                  disabled={downloadingPdf || loadingCa}
+                  className="inline-flex items-center gap-1.5 border border-zinc-900 bg-zinc-900 px-3 py-1.5 text-xs font-bold text-[#f7f4ec] hover:bg-zinc-800 disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>
+                    {downloadingPdf
+                      ? "Preparing PDF..."
+                      : `${formatMonthLabel(activeMonth)} PDF`}
+                  </span>
+                </button>
               </div>
             </div>
           </div>
         </header>
 
-        {/* Filter Bar */}
-        <div
-          className="tb-filter-bar"
-          style={{ marginBottom: "1.5rem", display: "grid", gap: "0.75rem" }}
-        >
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {EXAM_OPTIONS.map((exam) => (
-              <button
-                key={exam}
-                type="button"
-                className={`tb-btn ${selectedExam === exam ? "tb-btn-solid" : "tb-btn-outline"}`}
-                onClick={() => setSelectedExam(exam)}
-              >
-                {exam}
-              </button>
-            ))}
+        {/* Newspaper Section Tabs & Search */}
+        <section className="mb-6 space-y-3 border-b border-zinc-900/20 pb-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            {/* Exam Stream Tabs */}
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
+              {EXAM_OPTIONS.map((exam) => {
+                const active = selectedExam === exam;
+                return (
+                  <button
+                    key={exam}
+                    type="button"
+                    onClick={() => setSelectedExam(exam)}
+                    className={`shrink-0 border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                      active
+                        ? "border-zinc-900 bg-zinc-900 text-[#f7f4ec]"
+                        : "border-zinc-900/30 bg-[#fcfaf4] text-zinc-800 hover:border-zinc-900"
+                    }`}
+                  >
+                    {exam}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Gazette Search */}
+            <div className="relative w-full md:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search headlines, RBI, SEBI, PIB..."
+                className="w-full border border-zinc-900/35 bg-[#fcfaf4] py-1.5 pl-8 pr-8 text-xs font-medium text-zinc-900 placeholder:text-zinc-500 focus:border-zinc-900 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
 
-          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-            {CATEGORY_OPTIONS.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                className={`tb-btn ${selectedCategory === cat ? "tb-btn-solid" : "tb-btn-outline"}`}
-                onClick={() => setSelectedCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
+          {/* Category Section Ribbon */}
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
+            {CATEGORY_OPTIONS.map((cat) => {
+              const active = selectedCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`shrink-0 border-b-2 px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
+                    active
+                      ? "border-zinc-900 font-bold text-zinc-900"
+                      : "border-transparent text-zinc-600 hover:border-zinc-400 hover:text-zinc-900"
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
-        {/* Content Area */}
+        {/* Broadsheet Article Grid */}
         {loadingCa ? (
-          <div className="tb-card tb-empty-box">
-            <h3>Loading Edition...</h3>
-            <p>Fetching briefs for {selectedDate || "today"} from the archive.</p>
+          <div className="border border-zinc-900/30 bg-[#fcfaf4] p-10 text-center">
+            <h2 className="font-gazette text-2xl font-bold text-zinc-900">
+              Setting the Broadsheet Press...
+            </h2>
+            <p className="mt-2 font-editorial text-sm text-zinc-600">
+              Loading latest non-repeated briefs from the ExamPulse archive.
+            </p>
           </div>
-        ) : filteredItems.length === 0 ? (
-          <div className="tb-card tb-empty-box">
-            <h3>No briefs match this filter</h3>
-            <p>Try switching the exam tag, category, or edition date above.</p>
+        ) : visibleBriefs.length === 0 ? (
+          <div className="border border-zinc-900/30 bg-[#fcfaf4] p-10 text-center">
+            <h2 className="font-gazette text-2xl font-bold text-zinc-900">
+              No Briefs Found for This Edition Filter
+            </h2>
+            <p className="mt-2 font-editorial text-sm text-zinc-600">
+              Switch the date dropdown back to &ldquo;All Dates (Non-Repeated)&rdquo;
+              or clear your exam/category filters.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDate("All");
+                setSelectedExam("All");
+                setSelectedCategory("All");
+                setSearchQuery("");
+              }}
+              className="mt-4 border border-zinc-900 bg-zinc-900 px-4 py-2 text-xs font-bold uppercase tracking-wider text-[#f7f4ec] hover:bg-zinc-800 cursor-pointer"
+            >
+              Reset Gazette Filters
+            </button>
           </div>
         ) : (
-          <div style={{ display: "grid", gap: "1.25rem" }}>
-            {filteredItems.map((item, idx) => (
-              <article key={`${item.title}-${idx}`} className="tb-card">
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    flexWrap: "wrap",
-                    gap: "0.5rem",
-                    marginBottom: "0.6rem",
-                  }}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {visibleBriefs.map((item, idx) => {
+              const isLead = idx === 0 && visibleBriefs.length > 1;
+              const itemKey = `${item.edition_date || ""}-${item.title}-${idx}`;
+
+              return (
+                <article
+                  key={itemKey}
+                  className={`flex flex-col justify-between border border-zinc-900/25 bg-[#fcfaf4] p-5 shadow-[3px_3px_0_rgba(24,24,27,0.08)] sm:p-6 ${
+                    isLead ? "lg:col-span-2 lg:p-8" : ""
+                  }`}
                 >
-                  <span className="tb-badge">{item.category}</span>
-                  <span className="tb-muted" style={{ fontSize: "0.85rem" }}>
-                    Source: {item.source}
-                    {item.published_date && ` • ${item.published_date}`}
-                  </span>
-                </div>
-
-                <h2 style={{ marginBottom: "0.6rem" }}>{item.title}</h2>
-
-                {item.exam_tags && item.exam_tags.length > 0 && (
-                  <div
-                    style={{
-                      display: "flex",
-                      gap: "0.4rem",
-                      flexWrap: "wrap",
-                      marginBottom: "0.85rem",
-                    }}
-                  >
-                    {item.exam_tags.map((tag) => (
-                      <span key={tag} className="tb-tag">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {item.image && (
-                  <figure style={{ margin: "0 0 1rem 0" }}>
-                    <img
-                      src={item.image}
-                      alt={item.image_caption || item.title}
-                      style={{
-                        width: "100%",
-                        maxHeight: "300px",
-                        objectFit: "cover",
-                        borderRadius: "8px",
-                      }}
-                    />
-                    {item.image_caption && (
-                      <figcaption
-                        className="tb-muted"
-                        style={{
-                          fontSize: "0.8rem",
-                          marginTop: "0.35rem",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "0.35rem",
-                        }}
-                      >
-                        <ImageIcon size={13} />
-                        <span>{item.image_caption}</span>
-                      </figcaption>
-                    )}
-                  </figure>
-                )}
-
-                <div style={{ marginBottom: "0.9rem" }}>
-                  <strong>Core Fact: </strong>
-                  <span>{renderCoreFact(item.core_fact, item.key_figures, idx)}</span>
-                </div>
-
-                <div style={{ marginBottom: "0.9rem" }}>
-                  <strong>Why It Matters: </strong>
-                  <span>{item.why_it_matters}</span>
-                </div>
-
-                {item.mermaid_flow && (
-                  <div style={{ marginBottom: "1rem" }}>
-                    <strong style={{ display: "block", marginBottom: "0.4rem" }}>
-                      Cause-to-Impact Flow:
-                    </strong>
-                    <MermaidChart chart={item.mermaid_flow} />
-                  </div>
-                )}
-
-                {item.static_gk_dna && item.static_gk_dna.length > 0 && (
                   <div>
-                    <strong>Static GK DNA:</strong>
-                    <ul style={{ marginTop: "0.4rem", paddingLeft: "1.25rem" }}>
-                      {item.static_gk_dna.map((point, pIdx) => (
-                        <li key={pIdx}>{point}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                    {/* Story Kicker & Byline */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900/20 pb-2 text-[11px] uppercase tracking-wider">
+                      <span className="font-bold text-zinc-900">
+                        {isLead ? `LEAD BRIEF · ${item.category}` : item.category}
+                      </span>
+                      <span className="font-medium text-zinc-600">
+                        {item.source}
+                        {(item.published_date || item.edition_date) &&
+                          ` • ${item.published_date || item.edition_date}`}
+                      </span>
+                    </div>
 
-                {item.source_url && (
-                  <div
-                    style={{
-                      marginTop: "1rem",
-                      paddingTop: "0.75rem",
-                      borderTop: "1px solid rgba(148, 163, 184, 0.25)",
-                      display: "flex",
-                      justifyContent: "flex-end",
-                    }}
-                  >
-                    <a
-                      href={item.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tb-btn tb-btn-outline"
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "0.4rem",
-                        textDecoration: "none",
-                        fontSize: "0.85rem",
-                      }}
+                    {/* Headline */}
+                    <h2
+                      className={`font-gazette mt-3 font-bold leading-snug text-zinc-950 ${
+                        isLead
+                          ? "text-2xl sm:text-3xl lg:text-4xl"
+                          : "text-xl sm:text-2xl"
+                      }`}
                     >
-                      <span>Read Original Article</span>
-                      <ExternalLink size={14} />
-                    </a>
+                      {item.title}
+                    </h2>
+
+                    {/* Exam Tags */}
+                    {item.exam_tags && item.exam_tags.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {item.exam_tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="border border-zinc-900/30 bg-[#f2ecde] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-800"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Body Layout (2-Column Editorial Split for Lead Story with Image) */}
+                    <div
+                      className={`mt-4 gap-6 ${
+                        isLead && item.image
+                          ? "grid grid-cols-1 lg:grid-cols-12"
+                          : "space-y-4"
+                      }`}
+                    >
+                      {item.image && (
+                        <figure className={isLead ? "lg:col-span-5" : ""}>
+                          <img
+                            src={item.image}
+                            alt={item.image_caption || item.title}
+                            loading="lazy"
+                            className="max-h-72 w-full border border-zinc-900/20 object-cover grayscale-[15%]"
+                          />
+                          {item.image_caption && (
+                            <figcaption className="mt-1.5 flex items-center gap-1.5 text-[11px] italic text-zinc-600">
+                              <ImageIcon className="h-3 w-3 shrink-0" />
+                              <span>{item.image_caption}</span>
+                            </figcaption>
+                          )}
+                        </figure>
+                      )}
+
+                      <div
+                        className={`space-y-3.5 ${
+                          isLead && item.image ? "lg:col-span-7" : ""
+                        }`}
+                      >
+                        <p className="font-editorial text-[15px] leading-relaxed text-zinc-900 sm:text-base">
+                          <strong className="font-sans text-xs uppercase tracking-wider text-zinc-950">
+                            Core Fact:{" "}
+                          </strong>
+                          {renderCoreFact(
+                            item.core_fact,
+                            item.key_figures,
+                            itemKey
+                          )}
+                        </p>
+
+                        {item.why_it_matters && (
+                          <p className="font-editorial border-l-2 border-zinc-900 pl-3.5 text-sm leading-relaxed text-zinc-800">
+                            <strong className="font-sans text-xs uppercase tracking-wider text-zinc-950">
+                              Exam Significance:{" "}
+                            </strong>
+                            {item.why_it_matters}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Cause-to-Impact Flowchart */}
+                    {item.mermaid_flow && (
+                      <div className="mt-4 border border-zinc-900/20 bg-white/70 p-3">
+                        <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-700">
+                          Cause-to-Impact Flow
+                        </p>
+                        <MermaidChart chart={item.mermaid_flow} />
+                      </div>
+                    )}
+
+                    {/* Static GK DNA Box */}
+                    {item.static_gk_dna && item.static_gk_dna.length > 0 && (
+                      <div className="mt-4 border border-zinc-900/20 bg-[#f4efe3] p-3.5">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-900">
+                          Static GK DNA
+                        </p>
+                        <ul className="font-editorial mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-zinc-800 sm:text-sm">
+                          {item.static_gk_dna.map((point, pIdx) => (
+                            <li key={pIdx}>{point}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Inline 1-Click Brief MCQ Practice */}
+                    <InlineBriefQuiz
+                      mcqs={item.mcqs}
+                      briefTitle={item.title}
+                      onRecordMistake={onRecordMistake}
+                    />
                   </div>
-                )}
-              </article>
-            ))}
+
+                  {/* Story Footer */}
+                  {item.source_url && (
+                    <div className="mt-5 flex justify-end border-t border-zinc-900/20 pt-3">
+                      <a
+                        href={item.source_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 border border-zinc-900 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec] transition-colors"
+                      >
+                        <span>Read Official Source</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
