@@ -4,6 +4,7 @@ import random
 import re
 from difflib import SequenceMatcher
 from typing import Optional
+from urllib.parse import urlsplit, urlunsplit
 
 from pipeline.config import (
     CATEGORY_RULES,
@@ -265,9 +266,39 @@ def build_deterministic_mcq(
     ]
 
 
+def _normalize_title(title: str) -> str:
+    return re.sub(r"[^a-z0-9\s]", "", (title or "").lower()).strip()
+
+
+def _normalize_url(url: str) -> str:
+    raw = (url or "").strip()
+    if not raw.startswith(("http://", "https://")):
+        return ""
+    parts = urlsplit(raw)
+    clean_path = parts.path.rstrip("/")
+    return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), clean_path, "", ""))
+
+
 def build_deterministic_digest(
-    raw_entries: list[dict], target_count: int = TARGET_DAILY_ITEMS
+    raw_entries: list[dict],
+    target_count: int = TARGET_DAILY_ITEMS,
+    edition_date: str = "",
+    historical_titles: Optional[list[str]] = None,
+    historical_urls: Optional[set[str]] = None,
+    existing_today_items: Optional[list[dict]] = None,
 ) -> list[dict]:
+    seen_titles: list[str] = list(historical_titles or [])
+    seen_urls: set[str] = set(historical_urls or set())
+    items: list[dict] = list(existing_today_items or [])
+
+    for existing in items:
+        t = _normalize_title(existing.get("title", ""))
+        u = _normalize_url(existing.get("source_url", ""))
+        if t:
+            seen_titles.append(t)
+        if u:
+            seen_urls.add(u)
+
     scored_entries = []
     for entry in raw_entries:
         rel = score_relevance(entry)
@@ -276,19 +307,24 @@ def build_deterministic_digest(
 
     scored_entries.sort(key=lambda x: -x[0])
 
-    seen_titles = []
     selected = []
+    remaining_slots = max(0, target_count - len(items))
     for _, entry in scored_entries:
+        if len(selected) >= remaining_slots:
+            break
+        norm_url = _normalize_url(entry.get("link", ""))
+        if norm_url and norm_url in seen_urls:
+            continue
         if is_duplicate(entry["title"], seen_titles):
             continue
+        if norm_url:
+            seen_urls.add(norm_url)
         selected.append(entry)
-        if len(selected) >= target_count:
-            break
 
     enrich_short_summaries_with_trafilatura(selected, max_fetches=MAX_FULLTEXT_FETCHES)
     gk_bank = load_static_gk_bank()
 
-    items = []
+    new_items = []
     for entry in selected:
         category, exam_tags = classify_category_and_tags(entry)
         core_fact, why_it_matters = extract_facts_and_context(entry, category, exam_tags)
@@ -304,11 +340,12 @@ def build_deterministic_digest(
         )
 
         img_url = entry.get("image")
-        items.append(
+        new_items.append(
             {
                 "title": entry["title"],
                 "category": category,
                 "source": entry["source"],
+                "edition_date": edition_date,
                 "published_date": entry["published_date"],
                 "source_url": entry["link"]
                 if entry["link"].startswith(("http://", "https://"))
@@ -325,4 +362,4 @@ def build_deterministic_digest(
             }
         )
 
-    return items
+    return new_items + items

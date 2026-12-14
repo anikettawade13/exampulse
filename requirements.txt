@@ -3,3 +3,4 @@ requests
 google-genai
 pydantic
 firebase-admin
+trafilatura
