@@ -123,7 +123,7 @@ export default function SignupPage() {
                 Build an unstoppable daily exam habit.
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-indigo-100/80">
-                Create your free ExamPulse account to track reading streaks, save
+                Create your free DhiKosh account to track reading streaks, save
                 weak MCQ topics to your Mistake Vault, and prepare across mobile or
                 laptop.
               </p>

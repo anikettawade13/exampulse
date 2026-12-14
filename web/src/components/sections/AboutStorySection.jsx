@@ -67,7 +67,7 @@ export default function AboutStorySection() {
             The Desk
           </span>
           <h2 className="mt-1 font-display text-2xl font-extrabold text-slate-900 sm:text-3xl">
-            How ExamPulse Operates
+            How DhiKosh Operates
           </h2>
 
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">

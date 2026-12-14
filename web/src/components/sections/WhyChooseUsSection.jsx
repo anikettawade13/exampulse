@@ -9,7 +9,7 @@ export default function WhyChooseUsSection() {
             Editorial Standards
           </span>
           <h2 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Why Serious Aspirants Use ExamPulse
+            Why Serious Aspirants Use Dhikosh
           </h2>
         </div>
 

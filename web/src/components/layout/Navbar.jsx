@@ -44,18 +44,17 @@ export default function Navbar() {
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-2.5 shrink-0 group"
+          className="flex items-center gap-0 shrink-0 group"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 transition-transform group-hover:scale-105">
-            <GraduationCap className="h-5 w-5" />
-          </span>
+          <img  
+                src="/fevicon2.png"
+                alt="DhiKosh Logo"
+                className="h-45 w-45 rounded-lg object-contain"
+              />
           <div className="leading-tight">
-            <span className="block font-display text-lg font-extrabold tracking-tight text-slate-900">
-              ExamPulse
-            </span>
-            <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-600">
+            {/* <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-indigo-600">
               Prep &amp; Gazette
-            </span>
+            </span> */}
           </div>
         </Link>
 

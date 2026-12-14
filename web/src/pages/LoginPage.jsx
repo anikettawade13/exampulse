@@ -295,7 +295,7 @@ export default function LoginPage() {
             </form>
 
             <p className="mt-6 text-center text-sm text-slate-600">
-              New to ExamPulse?{" "}
+              New to DhiKosh?{" "}
               <Link
                 to="/signup"
                 className="font-bold text-indigo-600 hover:text-indigo-700"
