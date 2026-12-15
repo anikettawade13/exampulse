@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import time
 from typing import List
 
@@ -34,6 +35,31 @@ if HAS_GENAI:
         enrichments: List[EnrichedBrief] = Field(default_factory=list)
 
 
+def _sanitize_mermaid_flow(raw_flow: str) -> str:
+    text = (raw_flow or "").strip()
+    if not text:
+        return ""
+    text = re.sub(r"^```(?:mermaid)?\s*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"```$", "", text).strip()
+    text = text.replace("\\n", "\n")
+    text = re.sub(r"</?(?:div|p|span)[^>]*>", "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"<br\s*/?>", " ", text, flags=re.IGNORECASE)
+    text = re.sub(
+        r"^(flowchart|graph)\s+(LR|RL|TD|TB|BT)[ \t]+(?=\S)",
+        r"\1 \2\n  ",
+        text,
+        flags=re.IGNORECASE | re.MULTILINE,
+    )
+    text = re.sub(r"\n{2,}", "\n", text).strip()
+    if not re.match(
+        r"^(?:flowchart|graph)\s+(?:LR|RL|TD|TB|BT)\b", text, flags=re.IGNORECASE
+    ):
+        return ""
+    if "-->" not in text and "---" not in text:
+        return ""
+    return text
+
+
 def enrich_top_items_with_gemini(
     items: list[dict], top_n: int = AI_ENRICH_TOP_N
 ) -> bool:
@@ -58,7 +84,7 @@ def enrich_top_items_with_gemini(
 You are an editorial analyst for Indian competitive exams (Banking/RBI, UPSC, SSC, State PSC).
 Enrich each brief below using its exact `item_index`:
 1. `why_it_matters`: 2 concise sentences on exam significance.
-2. `mermaid_flow`: Start with `flowchart LR` on line 1, followed by newline-separated steps with short alphanumeric IDs and double-quoted labels, e.g.:
+2. `mermaid_flow`: Plain Mermaid syntax ONLY (no HTML tags like <div> or <br>). Start with `flowchart LR` on line 1, followed by newline-separated steps with short alphanumeric IDs and double-quoted labels, e.g.:
 flowchart LR
   N1["Action"] --> N2["Mechanism"] --> N3["Impact"]
 3. `static_gk_dna`: 3-4 verified static GK points (acts, headquarters, schemes). Do not guess current officeholders.
@@ -102,14 +128,11 @@ Briefs:
                                     items[idx]["why_it_matters"] = enriched[
                                         "why_it_matters"
                                     ]
-                                if (
-                                    (enriched.get("mermaid_flow") or "")
-                                    .strip()
-                                    .startswith("flowchart")
-                                ):
-                                    items[idx]["mermaid_flow"] = enriched[
-                                        "mermaid_flow"
-                                    ].strip()
+                                clean_flow = _sanitize_mermaid_flow(
+                                    enriched.get("mermaid_flow") or ""
+                                )
+                                if clean_flow:
+                                    items[idx]["mermaid_flow"] = clean_flow
                                 if enriched.get("static_gk_dna"):
                                     items[idx]["static_gk_dna"] = enriched[
                                         "static_gk_dna"

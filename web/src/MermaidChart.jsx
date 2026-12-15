@@ -4,41 +4,49 @@ import mermaid from "mermaid";
 mermaid.initialize({
   startOnLoad: false,
   theme: "neutral",
-  securityLevel: "loose",
-  flowchart: { useMaxWidth: true, htmlLabels: true },
+  securityLevel: "strict",
+  suppressErrorRendering: true,
+  flowchart: { useMaxWidth: true, htmlLabels: false },
 });
+
+function sanitizeMermaid(raw) {
+  return raw
+    .replace(/^```(?:mermaid)?\s*/i, "")
+    .replace(/```$/i, "")
+    .replace(/\\n/g, "\n")
+    .replace(/<\/?(?:div|p|span)[^>]*>/gi, "\n")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/^(flowchart|graph)\s+(LR|RL|TD|TB|BT)[ \t]+(?=\S)/im, "$1 $2\n  ")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+}
 
 export default function MermaidChart({ chart, code }) {
   const raw = (chart || code || "").trim();
   const [svg, setSvg] = useState("");
-  const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
   const uniqueId = useId().replace(/:/g, "");
 
   useEffect(() => {
     if (!raw) return;
     let active = true;
-
-    // Strip markdown code fences if Gemini included them
-    const cleaned = raw
-      .replace(/^```(?:mermaid)?\s*/i, "")
-      .replace(/```$/i, "")
-      .trim();
+    const renderId = `mermaid-${uniqueId}`;
+    const cleaned = sanitizeMermaid(raw);
 
     async function renderChart() {
       try {
-        const { svg: renderedSvg } = await mermaid.render(
-          `mermaid-${uniqueId}`,
-          cleaned
-        );
+        await mermaid.parse(cleaned);
+        const { svg: renderedSvg } = await mermaid.render(renderId, cleaned);
         if (active) {
           setSvg(renderedSvg);
-          setError("");
+          setFailed(false);
         }
       } catch (err) {
-        console.error("Mermaid render error:", err, cleaned);
+        console.warn("Skipped invalid Mermaid diagram:", err);
+        document.getElementById(`d${renderId}`)?.remove();
         if (active) {
-          setError("Flowchart could not be rendered.");
           setSvg("");
+          setFailed(true);
         }
       }
     }
@@ -46,20 +54,17 @@ export default function MermaidChart({ chart, code }) {
     renderChart();
     return () => {
       active = false;
+      document.getElementById(`d${renderId}`)?.remove();
     };
   }, [raw, uniqueId]);
 
-  if (error) {
-    return (
-      <pre style={{ fontSize: "0.8rem", opacity: 0.7, overflowX: "auto" }}>
-        {raw}
-      </pre>
-    );
+  if (failed || !svg) {
+    return null;
   }
 
   return (
     <div
-      style={{ overflowX: "auto", padding: "0.5rem 0" }}
+      className="overflow-x-auto py-2"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
