@@ -333,6 +333,151 @@ export default function CurrentAffairsPage({
     });
   };
 
+  const renderBriefCard = (item, idx, isLead) => {
+    const itemKey = `${item.edition_date || ""}-${item.title}-${idx}`;
+
+    return (
+      <article
+        className={`flex flex-col border border-zinc-900/25 bg-[#fcfaf4] p-5 shadow-[3px_3px_0_rgba(24,24,27,0.08)] sm:p-6 ${
+          isLead ? "lg:p-8" : ""
+        }`}
+      >
+        <div>
+          {/* Story Kicker & Byline */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900/20 pb-2 text-[11px] uppercase tracking-wider">
+            <span className="font-bold text-zinc-900">
+              {isLead ? `LEAD BRIEF · ${item.category}` : item.category}
+            </span>
+            <span className="font-medium text-zinc-600">
+              {item.source}
+              {(item.published_date || item.edition_date) &&
+                ` • ${item.published_date || item.edition_date}`}
+            </span>
+          </div>
+
+          {/* Headline */}
+          <h2
+            className={`font-gazette mt-3 font-bold leading-snug text-zinc-950 ${
+              isLead
+                ? "text-2xl sm:text-3xl lg:text-4xl"
+                : "text-xl sm:text-2xl"
+            }`}
+          >
+            {item.title}
+          </h2>
+
+          {/* Exam Tags */}
+          {item.exam_tags && item.exam_tags.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {item.exam_tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="border border-zinc-900/30 bg-[#f2ecde] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-800"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Body Layout (2-Column Editorial Split for Lead Story with Image) */}
+          <div
+            className={`mt-4 gap-6 ${
+              isLead && item.image
+                ? "grid grid-cols-1 lg:grid-cols-12"
+                : "space-y-4"
+            }`}
+          >
+            {item.image && (
+              <figure className={isLead ? "lg:col-span-5" : ""}>
+                <img
+                  src={item.image}
+                  alt={item.image_caption || item.title}
+                  loading="lazy"
+                  className="max-h-72 w-full border border-zinc-900/20 object-cover grayscale-[15%]"
+                />
+                {item.image_caption && (
+                  <figcaption className="mt-1.5 flex items-center gap-1.5 text-[11px] italic text-zinc-600">
+                    <ImageIcon className="h-3 w-3 shrink-0" />
+                    <span>{item.image_caption}</span>
+                  </figcaption>
+                )}
+              </figure>
+            )}
+
+            <div
+              className={`space-y-3.5 ${
+                isLead && item.image ? "lg:col-span-7" : ""
+              }`}
+            >
+              <p className="font-editorial text-[15px] leading-relaxed text-zinc-900 sm:text-base">
+                <strong className="font-sans text-xs uppercase tracking-wider text-zinc-950">
+                  Core Fact:{" "}
+                </strong>
+                {renderCoreFact(item.core_fact, item.key_figures, itemKey)}
+              </p>
+
+              {item.why_it_matters && (
+                <p className="font-editorial border-l-2 border-zinc-900 pl-3.5 text-sm leading-relaxed text-zinc-800">
+                  <strong className="font-sans text-xs uppercase tracking-wider text-zinc-950">
+                    Exam Significance:{" "}
+                  </strong>
+                  {item.why_it_matters}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Cause-to-Impact Flowchart */}
+          {item.mermaid_flow && (
+            <div className="mt-4 border border-zinc-900/20 bg-white/70 p-3">
+              <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-700">
+                Cause-to-Impact Flow
+              </p>
+              <MermaidChart chart={item.mermaid_flow} />
+            </div>
+          )}
+
+          {/* Static GK DNA Box */}
+          {item.static_gk_dna && item.static_gk_dna.length > 0 && (
+            <div className="mt-4 border border-zinc-900/20 bg-[#f4efe3] p-3.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-900">
+                Static GK DNA
+              </p>
+              <ul className="font-editorial mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-zinc-800 sm:text-sm">
+                {item.static_gk_dna.map((point, pIdx) => (
+                  <li key={pIdx}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Inline 1-Click Brief MCQ Practice */}
+          <InlineBriefQuiz
+            mcqs={item.mcqs}
+            briefTitle={item.title}
+            onRecordMistake={onRecordMistake}
+          />
+        </div>
+
+        {/* Story Footer */}
+        {item.source_url && (
+          <div className="mt-5 flex justify-end border-t border-zinc-900/20 pt-3">
+            <a
+              href={item.source_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 border border-zinc-900 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec] transition-colors"
+            >
+              <span>Read Official Source</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        )}
+      </article>
+    );
+  };
+
   return (
     <MainLayout bgClass="gazette-paper">
       <div className="mx-auto max-w-7xl px-3 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -544,157 +689,24 @@ export default function CurrentAffairsPage({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {visibleBriefs.map((item, idx) => {
-              const isLead = idx === 0 && visibleBriefs.length > 1;
-              const itemKey = `${item.edition_date || ""}-${item.title}-${idx}`;
+          <div className="space-y-6">
+            {/* Full-Width Lead Story */}
+            {visibleBriefs.length > 0 &&
+              renderBriefCard(visibleBriefs[0], 0, visibleBriefs.length > 1)}
 
-              return (
-                <article
-                  key={itemKey}
-                  className={`flex flex-col justify-between border border-zinc-900/25 bg-[#fcfaf4] p-5 shadow-[3px_3px_0_rgba(24,24,27,0.08)] sm:p-6 ${
-                    isLead ? "lg:col-span-2 lg:p-8" : ""
-                  }`}
-                >
-                  <div>
-                    {/* Story Kicker & Byline */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-900/20 pb-2 text-[11px] uppercase tracking-wider">
-                      <span className="font-bold text-zinc-900">
-                        {isLead ? `LEAD BRIEF · ${item.category}` : item.category}
-                      </span>
-                      <span className="font-medium text-zinc-600">
-                        {item.source}
-                        {(item.published_date || item.edition_date) &&
-                          ` • ${item.published_date || item.edition_date}`}
-                      </span>
-                    </div>
-
-                    {/* Headline */}
-                    <h2
-                      className={`font-gazette mt-3 font-bold leading-snug text-zinc-950 ${
-                        isLead
-                          ? "text-2xl sm:text-3xl lg:text-4xl"
-                          : "text-xl sm:text-2xl"
-                      }`}
-                    >
-                      {item.title}
-                    </h2>
-
-                    {/* Exam Tags */}
-                    {item.exam_tags && item.exam_tags.length > 0 && (
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {item.exam_tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="border border-zinc-900/30 bg-[#f2ecde] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-800"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Body Layout (2-Column Editorial Split for Lead Story with Image) */}
-                    <div
-                      className={`mt-4 gap-6 ${
-                        isLead && item.image
-                          ? "grid grid-cols-1 lg:grid-cols-12"
-                          : "space-y-4"
-                      }`}
-                    >
-                      {item.image && (
-                        <figure className={isLead ? "lg:col-span-5" : ""}>
-                          <img
-                            src={item.image}
-                            alt={item.image_caption || item.title}
-                            loading="lazy"
-                            className="max-h-72 w-full border border-zinc-900/20 object-cover grayscale-[15%]"
-                          />
-                          {item.image_caption && (
-                            <figcaption className="mt-1.5 flex items-center gap-1.5 text-[11px] italic text-zinc-600">
-                              <ImageIcon className="h-3 w-3 shrink-0" />
-                              <span>{item.image_caption}</span>
-                            </figcaption>
-                          )}
-                        </figure>
-                      )}
-
-                      <div
-                        className={`space-y-3.5 ${
-                          isLead && item.image ? "lg:col-span-7" : ""
-                        }`}
-                      >
-                        <p className="font-editorial text-[15px] leading-relaxed text-zinc-900 sm:text-base">
-                          <strong className="font-sans text-xs uppercase tracking-wider text-zinc-950">
-                            Core Fact:{" "}
-                          </strong>
-                          {renderCoreFact(
-                            item.core_fact,
-                            item.key_figures,
-                            itemKey
-                          )}
-                        </p>
-
-                        {item.why_it_matters && (
-                          <p className="font-editorial border-l-2 border-zinc-900 pl-3.5 text-sm leading-relaxed text-zinc-800">
-                            <strong className="font-sans text-xs uppercase tracking-wider text-zinc-950">
-                              Exam Significance:{" "}
-                            </strong>
-                            {item.why_it_matters}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Cause-to-Impact Flowchart */}
-                    {item.mermaid_flow && (
-                      <div className="mt-4 border border-zinc-900/20 bg-white/70 p-3">
-                        <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-700">
-                          Cause-to-Impact Flow
-                        </p>
-                        <MermaidChart chart={item.mermaid_flow} />
-                      </div>
-                    )}
-
-                    {/* Static GK DNA Box */}
-                    {item.static_gk_dna && item.static_gk_dna.length > 0 && (
-                      <div className="mt-4 border border-zinc-900/20 bg-[#f4efe3] p-3.5">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-900">
-                          Static GK DNA
-                        </p>
-                        <ul className="font-editorial mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-zinc-800 sm:text-sm">
-                          {item.static_gk_dna.map((point, pIdx) => (
-                            <li key={pIdx}>{point}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {/* Inline 1-Click Brief MCQ Practice */}
-                    <InlineBriefQuiz
-                      mcqs={item.mcqs}
-                      briefTitle={item.title}
-                      onRecordMistake={onRecordMistake}
-                    />
+            {/* Tight 2-Column Newspaper Packing */}
+            {visibleBriefs.length > 1 && (
+              <div className="columns-1 gap-6 lg:columns-2">
+                {visibleBriefs.slice(1).map((item, idx) => (
+                  <div
+                    key={`${item.edition_date || ""}-${item.title}-${idx + 1}`}
+                    className="mb-6 inline-block w-full break-inside-avoid"
+                  >
+                    {renderBriefCard(item, idx + 1, false)}
                   </div>
-
-                  {/* Story Footer */}
-                  {item.source_url && (
-                    <div className="mt-5 flex justify-end border-t border-zinc-900/20 pt-3">
-                      <a
-                        href={item.source_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 border border-zinc-900 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec] transition-colors"
-                      >
-                        <span>Read Official Source</span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
