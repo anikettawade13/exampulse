@@ -9,7 +9,7 @@ export default function Footer() {
           <div className="sm:col-span-2 lg:col-span-1">
             <Link to="/" className="inline-flex items-center gap-2.5">
               <img  
-                src="/fevicon3.png"
+                src="/fevicon3.jpg"
                 alt="DhiKosh Logo"
                 className="h-20 w-20 rounded-lg object-contain"
               />
