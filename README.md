@@ -10,7 +10,7 @@
 
 **DhiKosh** is a full-stack competitive exam preparation platform for Indian aspirants (IT Officer — SEBI IT / IBPS SO / NIC, Banking & Regulatory — RBI / NABARD, SSC & Railways, and UPSC / State PSC). It pairs a CBT-style mock test studio and cloud-synced study desk with an automated, broadsheet-style daily Current Affairs Gazette powered by official feeds.
 
-🔗 **Live Application:** [https://YOUR-APP.vercel.app](https://YOUR-APP.vercel.app)
+🔗 **Live Application:** [(https://exampulse-iota.vercel.app)]((https://exampulse-iota.vercel.app))
 
 ---
 
