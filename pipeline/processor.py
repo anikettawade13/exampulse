@@ -1,8 +1,9 @@
+from difflib import SequenceMatcher
+from functools import lru_cache
 import hashlib
 import json
 import random
 import re
-from difflib import SequenceMatcher
 from typing import Optional
 from urllib.parse import urlsplit, urlunsplit
 
@@ -15,6 +16,55 @@ from pipeline.config import (
     TARGET_DAILY_ITEMS,
 )
 from pipeline.scraper import enrich_short_summaries_with_trafilatura
+
+OFFICIAL_SOURCES = {
+    "PIB India",
+    "RBI Press Releases",
+    "RBI Notifications",
+    "SEBI Press Releases",
+}
+
+BANKING_TAG_KEYWORDS = (
+    "rbi",
+    "sebi",
+    "irdai",
+    "pfrda",
+    "nabard",
+    "sidbi",
+    "exim bank",
+    "bank",
+    "banking",
+    "repo",
+    "repo rate",
+    "mpc",
+    "monetary policy",
+    "inflation",
+    "cpi",
+    "wpi",
+    "gdp",
+    "fiscal deficit",
+    "upi",
+    "npci",
+    "cbdc",
+    "fintech",
+    "finance",
+    "npa",
+    "forex reserves",
+)
+
+
+@lru_cache(maxsize=512)
+def _compile_keyword_pattern(keyword: str) -> re.Pattern:
+    cleaned = keyword.strip()
+    prefix = r"\b" if cleaned and cleaned[0].isalnum() else ""
+    suffix = r"\b" if cleaned and cleaned[-1].isalnum() else ""
+    return re.compile(f"{prefix}{re.escape(cleaned)}{suffix}", flags=re.IGNORECASE)
+
+
+def _has_keyword(text: str, keyword: str) -> bool:
+    if not text or not keyword or not keyword.strip():
+        return False
+    return bool(_compile_keyword_pattern(keyword).search(text))
 
 
 def load_static_gk_bank() -> list[dict]:
@@ -30,24 +80,33 @@ def load_static_gk_bank() -> list[dict]:
 
 
 def score_relevance(entry: dict) -> int:
-    blob = f"{entry['title']} {entry['summary']}".lower()
-    if any(bad in blob for bad in EXCLUDE_KEYWORDS):
+    source = entry.get("source", "")
+    title = entry.get("title", "")
+    summary = entry.get("summary", "")
+    blob = f"{title} {summary}"
+    is_official = source in OFFICIAL_SOURCES
+
+    # For official regulator feeds, match exclusions on the headline so policy
+    # circulars mentioning terms like "identity theft" in the body aren't dropped.
+    exclude_target = title if is_official else blob
+    if any(_has_keyword(exclude_target, bad) for bad in EXCLUDE_KEYWORDS):
         return -10
 
+    kw_hits = sum(1 for kw in HIGH_YIELD_KEYWORDS if _has_keyword(blob, kw))
+
+    # Drop general national news with zero exam keyword hits (e.g., local blotters)
+    if not is_official and "Economy" not in source and kw_hits == 0:
+        return -1
+
     score = 0
-    if entry["source"] in (
-        "PIB India",
-        "RBI Press Releases",
-        "RBI Notifications",
-        "SEBI Press Releases",
-    ):
+    if is_official:
         score += 4
+    elif "Economy" in source:
+        score += 2
 
-    for kw in HIGH_YIELD_KEYWORDS:
-        if kw in blob:
-            score += 2
+    score += kw_hits * 2
 
-    if len(entry["summary"]) >= 100:
+    if len(summary) >= 100:
         score += 1
     return score
 
@@ -63,13 +122,13 @@ def is_duplicate(title: str, seen_titles: list[str], threshold: float = 0.72) ->
 
 def classify_category_and_tags(entry: dict) -> tuple[str, list[str]]:
     source = entry["source"]
-    blob = f"{entry['title']} {entry['summary']}".lower()
+    blob = f"{entry['title']} {entry['summary']}"
 
     best_category = "National & International News"
     best_hits = 0
 
     for cat, keywords in CATEGORY_RULES.items():
-        hits = sum(1 for kw in keywords if kw in blob)
+        hits = sum(1 for kw in keywords if _has_keyword(blob, kw))
         if hits > best_hits:
             best_hits = hits
             best_category = cat
@@ -82,20 +141,7 @@ def classify_category_and_tags(entry: dict) -> tuple[str, list[str]]:
         "RBI" in source
         or "SEBI" in source
         or "Economy" in source
-        or any(
-            k in blob
-            for k in (
-                "rbi",
-                "sebi",
-                "bank",
-                "repo",
-                "inflation",
-                "gdp",
-                "nabard",
-                "upi",
-                "finance",
-            )
-        )
+        or any(_has_keyword(blob, k) for k in BANKING_TAG_KEYWORDS)
     ):
         tags.append("Banking/RBI")
 
@@ -143,8 +189,7 @@ def extract_facts_and_context(
 
     scored = []
     for idx, sent in enumerate(sentences):
-        low = sent.lower()
-        kw_score = sum(2 for kw in HIGH_YIELD_KEYWORDS if kw in low)
+        kw_score = sum(2 for kw in HIGH_YIELD_KEYWORDS if _has_keyword(sent, kw))
         num_bonus = 2 if re.search(r"\d", sent) else 0
         pos_bonus = 3 if idx == 0 else (1 if idx == 1 else 0)
         scored.append((kw_score + num_bonus + pos_bonus, idx, sent))
@@ -187,12 +232,12 @@ def get_static_gk_dna(
     entry: dict, category: str, gk_bank: Optional[list[dict]] = None
 ) -> list[str]:
     bank = gk_bank if gk_bank is not None else load_static_gk_bank()
-    blob = f"{entry['title']} {entry['summary']}".lower()
+    blob = f"{entry['title']} {entry['summary']}"
     points = []
     for item in bank:
         triggers = item.get("triggers", [])
         facts = item.get("facts", [])
-        if any(t in blob for t in triggers):
+        if any(_has_keyword(blob, t) for t in triggers):
             points.extend(facts)
         if len(points) >= 4:
             break
