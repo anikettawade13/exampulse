@@ -114,7 +114,9 @@ export default function CurrentAffairsPage({
     setRevealedKeys({});
   };
 
-  const activeMonth = /^\d{4}-\d{2}/.test(activeDate) ? activeDate.slice(0, 7) : todayIst.slice(0, 7);
+  const activeMonth = /^\d{4}-\d{2}/.test(activeDate)
+    ? activeDate.slice(0, 7)
+    : todayIst.slice(0, 7);
 
   const handleDownloadMonthlyPdf = async () => {
     if (downloadingPdf) return;
@@ -134,7 +136,8 @@ export default function CurrentAffairsPage({
     }
   };
 
-  const toggleReveal = (key) => setRevealedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
+  const toggleReveal = (key) =>
+    setRevealedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
   const leadStory = visibleBriefs[0] || null;
   const remainingStories = visibleBriefs.slice(1);
 
@@ -146,17 +149,29 @@ export default function CurrentAffairsPage({
           <header className="mb-5">
             <div className="grid grid-cols-1 items-center gap-3 border-b border-zinc-900/30 pb-4 md:grid-cols-12">
               <div className="hidden border border-zinc-900/35 bg-[#f2ecde]/70 px-2.5 py-2 text-center md:col-span-3 md:block">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-900">OFFICIAL RSS GAZETTE</p>
-                <p className="mt-0.5 text-[10px] font-medium text-zinc-600">PIB • RBI • SEBI • THE HINDU</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-900">
+                  OFFICIAL RSS GAZETTE
+                </p>
+                <p className="mt-0.5 text-[10px] font-medium text-zinc-600">
+                  PIB • RBI • SEBI • THE HINDU
+                </p>
               </div>
               <div className="flex flex-wrap items-center justify-center gap-2.5 text-center sm:gap-4 md:col-span-6">
-                <span className="font-gazette text-3xl font-bold tracking-[0.06em] text-zinc-950 sm:text-5xl">THE</span>
+                <span className="font-gazette text-3xl font-bold tracking-[0.06em] text-zinc-950 sm:text-5xl">
+                  THE
+                </span>
                 <GazetteCrest />
-                <span className="font-gazette text-3xl font-bold tracking-[0.05em] text-zinc-950 sm:text-5xl">DHIKOSH</span>
+                <span className="font-gazette text-3xl font-bold tracking-[0.05em] text-zinc-950 sm:text-5xl">
+                  DHIKOSH
+                </span>
               </div>
               <div className="hidden border border-zinc-900/35 bg-[#f2ecde]/70 px-2.5 py-2 text-center md:col-span-3 md:block">
-                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-900">ALL-INDIA EDITION</p>
-                <p className="mt-0.5 text-[10px] font-medium text-zinc-600">ARRANGED BY RELEASE DATE</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-900">
+                  ALL-INDIA EDITION
+                </p>
+                <p className="mt-0.5 text-[10px] font-medium text-zinc-600">
+                  ARRANGED BY RELEASE DATE
+                </p>
               </div>
             </div>
 
@@ -166,11 +181,14 @@ export default function CurrentAffairsPage({
                 <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.08em] text-zinc-950">
                   <span>{formatBroadsheetDate(activeDate)}</span>
                   {activeDate === todayIst && (
-                    <span className="border border-zinc-900 bg-zinc-900 px-1.5 py-0.5 text-[10px] tracking-widest text-[#f7f4ec]">TODAY</span>
+                    <span className="border border-zinc-900 bg-zinc-900 px-1.5 py-0.5 text-[10px] tracking-widest text-[#f7f4ec]">
+                      TODAY
+                    </span>
                   )}
                   <span className="opacity-35">|</span>
                   <span className="font-semibold text-zinc-600">
-                    {visibleBriefs.length} {visibleBriefs.length === 1 ? "BRIEF" : "BRIEFS"}
+                    {visibleBriefs.length}{" "}
+                    {visibleBriefs.length === 1 ? "BRIEF" : "BRIEFS"}
                   </span>
                 </div>
 
@@ -182,7 +200,10 @@ export default function CurrentAffairsPage({
                     }}
                     className="inline-flex items-center border border-zinc-900 bg-[#fcfaf4]"
                   >
-                    <label htmlFor="edition-release-date" className="pl-2.5 text-zinc-700">
+                    <label
+                      htmlFor="edition-release-date"
+                      className="pl-2.5 text-zinc-700"
+                    >
                       <Calendar className="h-3.5 w-3.5" />
                     </label>
                     <input
@@ -216,7 +237,9 @@ export default function CurrentAffairsPage({
                       type="button"
                       onClick={() => jumpToDate(todayIst)}
                       className={`border-x border-zinc-900/35 px-2.5 py-1.5 text-xs font-bold cursor-pointer ${
-                        activeDate === todayIst ? "bg-zinc-900 text-[#f7f4ec]" : "text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec]"
+                        activeDate === todayIst
+                          ? "bg-zinc-900 text-[#f7f4ec]"
+                          : "text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec]"
                       }`}
                     >
                       Today
@@ -239,10 +262,16 @@ export default function CurrentAffairsPage({
                       setRevealedKeys({});
                     }}
                     className={`inline-flex items-center gap-1.5 border border-zinc-900 px-2.5 py-1.5 text-xs font-bold cursor-pointer ${
-                      blurMode ? "bg-zinc-900 text-[#f7f4ec]" : "bg-[#fcfaf4] text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec]"
+                      blurMode
+                        ? "bg-zinc-900 text-[#f7f4ec]"
+                        : "bg-[#fcfaf4] text-zinc-900 hover:bg-zinc-900 hover:text-[#f7f4ec]"
                     }`}
                   >
-                    {blurMode ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    {blurMode ? (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" />
+                    )}
                     <span>{blurMode ? "Blur: ON" : "Recall Blur"}</span>
                   </button>
 
@@ -253,7 +282,11 @@ export default function CurrentAffairsPage({
                     className="inline-flex items-center gap-1.5 border border-zinc-900 bg-zinc-900 px-2.5 py-1.5 text-xs font-bold text-[#f7f4ec] hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    <span>{downloadingPdf ? "Preparing..." : `${formatMonthLabel(activeMonth)} PDF`}</span>
+                    <span>
+                      {downloadingPdf
+                        ? "Preparing..."
+                        : `${formatMonthLabel(activeMonth)} PDF`}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -322,12 +355,18 @@ export default function CurrentAffairsPage({
           {/* Broadsheet Content */}
           {loadingCa ? (
             <div className="py-16 text-center">
-              <h2 className="font-gazette text-2xl font-bold text-zinc-900">Setting the Broadsheet Press...</h2>
-              <p className="mt-2 font-editorial text-sm text-zinc-600">Arranging official briefs by release date.</p>
+              <h2 className="font-gazette text-2xl font-bold text-zinc-900">
+                Setting the Broadsheet Press...
+              </h2>
+              <p className="mt-2 font-editorial text-sm text-zinc-600">
+                Arranging official briefs by release date.
+              </p>
             </div>
           ) : visibleBriefs.length === 0 ? (
             <div className="border-y border-zinc-900/20 bg-[#fcfaf4] px-6 py-12 text-center">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-500">{formatBroadsheetDate(activeDate)}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-zinc-500">
+                {formatBroadsheetDate(activeDate)}
+              </p>
               <h2 className="font-gazette mt-2 text-2xl font-bold text-zinc-950">
                 {dayBriefs.length === 0
                   ? activeDate === todayIst
@@ -367,9 +406,15 @@ export default function CurrentAffairsPage({
             </div>
           ) : (
             <div>
-              {/* Full-Width Front-Page Lead Story (Zero Vertical Gap) */}
+              {/* Full-Width Front-Page Lead Story */}
               {leadStory && (
-                <section className={remainingStories.length > 0 ? "border-b-2 border-zinc-900 pb-6" : ""}>
+                <section
+                  className={
+                    remainingStories.length > 0
+                      ? "border-b-2 border-zinc-900 pb-6"
+                      : ""
+                  }
+                >
                   <NewspaperStory
                     item={leadStory}
                     itemKey={`${leadStory._releaseDate}-${leadStory.title}-0`}

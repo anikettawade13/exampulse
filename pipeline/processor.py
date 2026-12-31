@@ -1,7 +1,6 @@
 from difflib import SequenceMatcher
 from functools import lru_cache
 import hashlib
-import json
 import random
 import re
 from typing import Optional
@@ -12,7 +11,6 @@ from pipeline.config import (
     EXCLUDE_KEYWORDS,
     HIGH_YIELD_KEYWORDS,
     MAX_FULLTEXT_FETCHES,
-    STATIC_GK_PATH,
     TARGET_DAILY_ITEMS,
 )
 from pipeline.scraper import enrich_short_summaries_with_trafilatura
@@ -65,19 +63,6 @@ def _has_keyword(text: str, keyword: str) -> bool:
     if not text or not keyword or not keyword.strip():
         return False
     return bool(_compile_keyword_pattern(keyword).search(text))
-
-
-def load_static_gk_bank() -> list[dict]:
-    if not STATIC_GK_PATH.exists():
-        return []
-    try:
-        with open(STATIC_GK_PATH, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            return data if isinstance(data, list) else []
-    except Exception as exc:
-        print(f"[WARN] Failed to load static_gk.json: {exc}")
-        return []
-
 
 def score_relevance(entry: dict) -> int:
     source = entry.get("source", "")
@@ -227,37 +212,13 @@ def extract_key_figures(core_fact: str) -> list[str]:
                 found.append(cleaned)
     return found[:6]
 
-
-def get_static_gk_dna(
-    entry: dict, category: str, gk_bank: Optional[list[dict]] = None
-) -> list[str]:
-    bank = gk_bank if gk_bank is not None else load_static_gk_bank()
-    blob = f"{entry['title']} {entry['summary']}"
-    points = []
-    for item in bank:
-        triggers = item.get("triggers", [])
-        facts = item.get("facts", [])
-        if any(_has_keyword(blob, t) for t in triggers):
-            points.extend(facts)
-        if len(points) >= 4:
-            break
-
-    if not points:
-        points = [
-            f"Primary Official Source: {entry['source']} ({entry['published_date']}).",
-            f"Syllabus Domain: {category}.",
-            "Verify exact nodal ministry, statutory act, and headquarters when revising static linkages.",
-        ]
-    return list(dict.fromkeys(points))[:4]
-
-
 def build_deterministic_mcq(
     title: str,
     source: str,
     category: str,
     core_fact: str,
     key_figures: list[str],
-    static_gk: list[str],
+    static_gk: Optional[list[str]] = None,
 ) -> list[dict]:
     seed = int(hashlib.sha256(title.encode("utf-8")).hexdigest()[:8], 16)
     rng = random.Random(seed)
@@ -306,7 +267,7 @@ def build_deterministic_mcq(
             "question": f'Which exam syllabus category best corresponds to the recent update: "{title}"?',
             "options": options,
             "answer": category,
-            "explanation": f"{static_gk[0]} ({source})",
+            "explanation": f"Mapped under {category} ({source}).",
         }
     ]
 
@@ -367,21 +328,19 @@ def build_deterministic_digest(
         selected.append(entry)
 
     enrich_short_summaries_with_trafilatura(selected, max_fetches=MAX_FULLTEXT_FETCHES)
-    gk_bank = load_static_gk_bank()
+
 
     new_items = []
     for entry in selected:
         category, exam_tags = classify_category_and_tags(entry)
         core_fact, why_it_matters = extract_facts_and_context(entry, category, exam_tags)
         key_figures = extract_key_figures(core_fact)
-        static_gk_dna = get_static_gk_dna(entry, category, gk_bank=gk_bank)
         mcqs = build_deterministic_mcq(
             title=entry["title"],
             source=entry["source"],
             category=category,
             core_fact=core_fact,
             key_figures=key_figures,
-            static_gk=static_gk_dna,
         )
 
         img_url = entry.get("image")
@@ -399,8 +358,6 @@ def build_deterministic_digest(
                 "core_fact": core_fact,
                 "key_figures": key_figures,
                 "why_it_matters": why_it_matters,
-                "mermaid_flow": "",
-                "static_gk_dna": static_gk_dna,
                 "mcqs": mcqs,
                 "image": img_url,
                 "image_caption": f"{entry['source']} · {category}" if img_url else None,

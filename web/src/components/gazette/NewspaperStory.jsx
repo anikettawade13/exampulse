@@ -6,7 +6,7 @@ import {
   Image as ImageIcon,
   XCircle,
 } from "lucide-react";
-import MermaidChart from "../../MermaidChart";
+
 import { escapeRegExp, formatShortDate } from "../../utils/gazetteHelpers";
 
 export function GazetteCrest() {
@@ -238,29 +238,6 @@ export default function NewspaperStory({
           )}
         </div>
       </div>
-
-      {item.mermaid_flow && (
-        <div className="mt-3.5 border-y border-zinc-900/20 bg-[#fcfaf4]/80 px-2.5 py-2.5">
-          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-700">
-            Cause-to-Impact Flow
-          </p>
-          <MermaidChart chart={item.mermaid_flow} />
-        </div>
-      )}
-
-      {item.static_gk_dna?.length > 0 && (
-        <div className="mt-3.5 border border-zinc-900/25 bg-[#f2ecde]/75 p-3">
-          <p className="border-b border-zinc-900/15 pb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-zinc-950">
-            Static GK DNA
-          </p>
-          <ul className="font-editorial mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-zinc-800 sm:text-[13px]">
-            {item.static_gk_dna.map((point, pIdx) => (
-              <li key={pIdx}>{point}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-
       <InlineBriefQuiz mcqs={item.mcqs} briefTitle={item.title} onRecordMistake={onRecordMistake} />
 
       {item.source_url && (
