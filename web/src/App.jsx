@@ -6,6 +6,7 @@ import HomePage from "./pages/HomePage";
 import ExamsPage from "./pages/ExamsPage";
 import TestSeriesPage from "./pages/TestSeriesPage";
 import CurrentAffairsPage from "./pages/CurrentAffairsPage";
+import StudyPage from "./pages/StudyPage";
 import AboutPage from "./pages/AboutPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
@@ -129,6 +130,7 @@ function AppShell() {
           path="/current-affairs"
           element={<CurrentAffairsPage {...sharedProps} />}
         />
+        <Route path="/study" element={<StudyPage onRecordMistake={recordMistake} mistakeVault={mistakeVault} />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />

@@ -14,6 +14,7 @@ import { useAuth } from "../../context/AuthContext";
 const PRIMARY_NAV = [
   { label: "Home", to: "/" },
   { label: "Exams", to: "/exams" },
+  { label: "Study Hub", to: "/study", badge: "Prep" },
   { label: "Test Series", to: "/test-series" },
   { label: "Current Affairs", to: "/current-affairs", badge: "Gazette" },
   { label: "About", to: "/about" },
@@ -72,7 +73,10 @@ export default function Navbar() {
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`
               }
-            >
+            > 
+              {item.to === "/study" && (
+                <BookOpen className="h-3.5 w-3.5 opacity-75" />
+              )}
               {item.to === "/current-affairs" && (
                 <Newspaper className="h-3.5 w-3.5 opacity-75" />
               )}
