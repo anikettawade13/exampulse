@@ -45,7 +45,7 @@ export default function Navbar() {
         <Link
           to="/"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-0 shrink-0 group"
+          className="flex h-16 items-center gap-0 overflow-hidden shrink-0 group"
         >
           <img  
                 src="/fevicon2.png"

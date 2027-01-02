@@ -9,11 +9,6 @@ import {
 } from "lucide-react";
 import MainLayout from "../components/layout/MainLayout";
 import TopicWorkspace from "../data/study/TopicWorkspace";
-import { QUANT_TOPICS } from "../data/study/quantTopics";
-
-const LIVE_MODULES = {
-  ...QUANT_TOPICS,
-};
 
 const STUDY_TRACKS = [
   {
@@ -25,8 +20,20 @@ const STUDY_TRACKS = [
     description:
       "Formulas, 30-second shortcuts, and unlimited randomized exam drills.",
     topics: [
-      { id: "percentages", title: "Percentages" },
-      { id: "ratios", title: "Ratio & Proportion" },
+      {
+        id: "percentages",
+        title: "Percentages",
+        examWeight: "2–4 direct Qs + backbone of DI & Profit/Loss",
+        mdPath: "quant/percentages.md",
+        generatorId: "percentages",
+      },
+      {
+        id: "ratios",
+        title: "Ratio & Proportion",
+        examWeight: "2–3 direct Qs + Mixtures, Ages & Partnerships",
+        mdPath: "quant/ratios.md",
+        generatorId: "ratios",
+      },
       { id: "profit-loss", title: "Profit, Loss & Discount" },
       { id: "time-work", title: "Time & Work" },
       { id: "number-series", title: "Number Series & Simplification" },
@@ -71,9 +78,15 @@ const STUDY_TRACKS = [
     icon: Landmark,
     examTags: ["RBI", "SEBI", "Banking", "UPSC"],
     description:
-      "Searchable, non-repeating fact decks with active recall flashcards.",
+      "Concise reference tables and active-recall MCQ decks without clutter.",
     topics: [
-      { id: "regulators", title: "Financial Regulators (RBI, SEBI, IRDAI)" },
+      {
+        id: "regulators",
+        title: "Financial Regulators (RBI, SEBI, IRDAI)",
+        examWeight: "2–4 Qs in Banking, SEBI & RBI General Awareness",
+        mdPath: "static-gk/regulators.md",
+        quizPath: "static-gk/regulators.quiz.json",
+      },
       { id: "banking-terms", title: "Banking & Monetary Policy Terms" },
       { id: "intl-orgs", title: "National & International Organizations" },
       { id: "polity-articles", title: "Key Constitutional Articles & Bodies" },
@@ -102,11 +115,12 @@ export default function StudyPage({ onRecordMistake, mistakeVault = [] }) {
 
   const activeTrack =
     STUDY_TRACKS.find((track) => track.id === activeTrackId) || null;
-  const activeModule = activeTopicId ? LIVE_MODULES[activeTopicId] || null : null;
+  const activeTopic =
+    activeTrack?.topics.find((t) => t.id === activeTopicId) || null;
 
   const openTrack = (track) => {
     setActiveTrackId(track.id);
-    const firstLive = track.topics.find((t) => Boolean(LIVE_MODULES[t.id]));
+    const firstLive = track.topics.find((t) => Boolean(t.mdPath));
     setActiveTopicId(firstLive ? firstLive.id : null);
   };
 
@@ -115,8 +129,7 @@ export default function StudyPage({ onRecordMistake, mistakeVault = [] }) {
       {activeTrack ? (
         <TopicWorkspace
           track={activeTrack}
-          topic={activeModule}
-          liveModules={LIVE_MODULES}
+          topic={activeTopic}
           onSelectTopic={(topicId) => setActiveTopicId(topicId)}
           onBackToHub={() => {
             setActiveTrackId(null);
@@ -126,7 +139,6 @@ export default function StudyPage({ onRecordMistake, mistakeVault = [] }) {
         />
       ) : (
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-          {/* Clean GFG-style Hub Header */}
           <header className="border-b border-slate-200 pb-6">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -137,7 +149,8 @@ export default function StudyPage({ onRecordMistake, mistakeVault = [] }) {
                   Study Hub
                 </h1>
                 <p className="mt-2 max-w-2xl text-sm text-slate-600">
-                  Pick a subject to read concise chapter notes and practice unlimited randomized exam questions.
+                  Pick a subject to read concise chapter notes and practice
+                  exam-pattern questions.
                 </p>
               </div>
 
@@ -149,11 +162,10 @@ export default function StudyPage({ onRecordMistake, mistakeVault = [] }) {
             </div>
           </header>
 
-          {/* Clean Subject Grid */}
           <section className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {STUDY_TRACKS.map((track) => {
               const Icon = track.icon;
-              const liveCount = track.topics.filter((t) => LIVE_MODULES[t.id]).length;
+              const liveCount = track.topics.filter((t) => t.mdPath).length;
 
               return (
                 <button

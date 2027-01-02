@@ -1,0 +1,81 @@
+[
+  {
+    "pattern": "Statutory Dates",
+    "difficulty": "Easy",
+    "question": "In which year was SEBI granted statutory powers through the SEBI Act?",
+    "options": ["1988", "1990", "1992", "1995"],
+    "answer": "1992",
+    "explanation": "SEBI was initially formed as a non-statutory body on April 12, 1988, and received statutory powers on January 30, 1992 under the SEBI Act, 1992."
+  },
+  {
+    "pattern": "Headquarters",
+    "difficulty": "Easy",
+    "question": "Where is the headquarters of SIDBI (Small Industries Development Bank of India) located?",
+    "options": ["Mumbai", "New Delhi", "Lucknow", "Hyderabad"],
+    "answer": "Lucknow",
+    "explanation": "SIDBI was established on April 2, 1990 under the SIDBI Act, 1989 and is headquartered in Lucknow, Uttar Pradesh."
+  },
+  {
+    "pattern": "Committees",
+    "difficulty": "Moderate",
+    "question": "NABARD was established in 1982 on the recommendation of which committee?",
+    "options": [
+      "Hilton Young Commission",
+      "B. Sivaraman Committee",
+      "Malhotra Committee",
+      "Narasimham Committee"
+    ],
+    "answer": "B. Sivaraman Committee",
+    "explanation": "NABARD was set up on July 12, 1982 based on the recommendations of the B. Sivaraman Committee (CRAFICARD)."
+  },
+  {
+    "pattern": "RBI History",
+    "difficulty": "Easy",
+    "question": "On which date was the Reserve Bank of India (RBI) nationalized?",
+    "options": [
+      "April 1, 1935",
+      "August 15, 1947",
+      "January 1, 1949",
+      "July 19, 1969"
+    ],
+    "answer": "January 1, 1949",
+    "explanation": "RBI commenced operations on April 1, 1935 as a privately owned institution and was nationalized on January 1, 1949."
+  },
+  {
+    "pattern": "Headquarters",
+    "difficulty": "Easy",
+    "question": "Which Indian financial regulator is headquartered in Hyderabad?",
+    "options": ["PFRDA", "IRDAI", "SEBI", "NABARD"],
+    "answer": "IRDAI",
+    "explanation": "The Insurance Regulatory and Development Authority of India (IRDAI) shifted its headquarters from New Delhi to Hyderabad in 2001."
+  },
+  {
+    "pattern": "RBI Monetary Policy",
+    "difficulty": "Moderate",
+    "question": "Under which section of the RBI Act, 1934 was the Monetary Policy Committee (MPC) constituted?",
+    "options": ["Section 7", "Section 22", "Section 45ZB", "Section 42"],
+    "answer": "Section 45ZB",
+    "explanation": "Section 45ZB of the amended RBI Act, 1934 provides for the 6-member Monetary Policy Committee (3 RBI members and 3 Government-appointed members)."
+  },
+  {
+    "pattern": "Appellate Bodies",
+    "difficulty": "Moderate",
+    "question": "An appeal against an order passed by SEBI can be filed before which tribunal?",
+    "options": [
+      "National Company Law Tribunal (NCLT)",
+      "Securities Appellate Tribunal (SAT)",
+      "Debt Recovery Tribunal (DRT)",
+      "Competition Appellate Tribunal"
+    ],
+    "answer": "Securities Appellate Tribunal (SAT)",
+    "explanation": "The Securities Appellate Tribunal (SAT), headquartered in Mumbai, hears appeals against orders passed by SEBI (as well as IRDAI and PFRDA)."
+  },
+  {
+    "pattern": "Sector Mapping",
+    "difficulty": "Easy",
+    "question": "Which regulator administers the Atal Pension Yojana (APY) and National Pension System (NPS)?",
+    "options": ["RBI", "IRDAI", "PFRDA", "SEBI"],
+    "answer": "PFRDA",
+    "explanation": "The Pension Fund Regulatory and Development Authority (PFRDA), headquartered in New Delhi, regulates NPS and APY under the PFRDA Act, 2013."
+  }
+]
